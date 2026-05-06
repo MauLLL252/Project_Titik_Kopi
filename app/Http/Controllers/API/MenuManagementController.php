@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Http\Controllers\API;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\MenuRequest;
+use App\Http\Resources\MenuResource;
+use App\Models\Menu;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class MenuManagementController extends Controller
+{
+    /**
+     * Endpoint GET /api/cashier/menus
+     * List & Filter Menus
+     */
+    public function index(Request $request)
+    {
+        $query = Menu::with('category');
+
+        // 1. Search Filter (nama / deskripsi)
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        // 2. Category Filter
+        if ($request->filled('category')) {
+            $categorySlug = strtolower($request->category);
+            if ($categorySlug !== 'semua') {
+                $query->whereHas('category', function ($q) use ($categorySlug) {
+                    $q->where('slug', $categorySlug);
+                });
+            }
+        }
+
+        // Order by latest and paginate
+        $menus = $query->orderBy('created_at', 'desc')->paginate(12);
+
+        return MenuResource::collection($menus);
+    }
+
+    /**
+     * Endpoint POST /api/cashier/menus
+     * Tambah Menu Baru
+     */
+    public function store(MenuRequest $request)
+    {
+        $data = $request->validated();
+        
+        try {
+            if ($request->hasFile('image')) {
+                // Upload to storage/app/public/menus
+                $path = $request->file('image')->store('menus', 'public');
+                $data['image_path'] = $path;
+            }
+
+            // By default new menus are available
+            $data['is_available'] = true;
+
+            $menu = Menu::create($data);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Menu berhasil ditambahkan',
+                'data' => new MenuResource($menu->load('category'))
+            ], 201);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Endpoint PUT /api/cashier/menus/{id}
+     * Edit Detail Menu
+     */
+    public function update(MenuRequest $request, $id)
+    {
+        $menu = Menu::findOrFail($id);
+        $data = $request->validated();
+
+        try {
+            if ($request->hasFile('image')) {
+                // Delete old image if exists
+                if ($menu->image_path && Storage::disk('public')->exists($menu->image_path)) {
+                    Storage::disk('public')->delete($menu->image_path);
+                }
+                
+                // Store new image
+                $path = $request->file('image')->store('menus', 'public');
+                $data['image_path'] = $path;
+            }
+
+            $menu->update($data);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Menu berhasil diperbarui',
+                'data' => new MenuResource($menu->load('category'))
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Terjadi kesalahan saat memperbarui data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Endpoint Khusus PATCH /api/cashier/menus/{id}/toggle-availability
+     * Toggle Switch Ketersediaan (Cepat & Ringan)
+     */
+    public function toggleAvailability(Request $request, $id)
+    {
+        $request->validate([
+            'is_available' => 'required|boolean'
+        ]);
+
+        try {
+            $menu = Menu::findOrFail($id);
+            // Hanya update 1 kolom untuk performa UI toggle yang instan
+            $menu->is_available = $request->is_available;
+            $menu->save();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Status ketersediaan berhasil diubah',
+                'is_available' => $menu->is_available
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Gagal mengubah status ketersediaan'
+            ], 500);
+        }
+    }
+}
