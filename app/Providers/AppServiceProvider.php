@@ -20,5 +20,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         //
+        // Cek apakah berjalan di Vercel
+        if (config('app.env') === 'production') {
+            app()->useStoragePath('/tmp/storage');
+        }
     }
 }
