@@ -108,7 +108,6 @@
 
     <!-- Hero Section -->
     <section id="beranda" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
-        <!-- Hero Background removed as requested -->
         
         <!-- Hero Content -->
         <div class="relative z-10 w-full max-w-4xl mx-auto px-4 mt-12" data-aos="fade-up">
