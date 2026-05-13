@@ -1,4 +1,3 @@
 <?php
-
-// Mengarahkan Vercel untuk menjalankan Laravel dari folder public
+// Mengarahkan Vercel ke entry point Laravel yang asli
 require __DIR__ . '/../public/index.php';
