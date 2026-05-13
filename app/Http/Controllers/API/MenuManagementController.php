@@ -53,17 +53,27 @@ class MenuManagementController extends Controller
         $data = $request->validated();
         
         try {
+            // 1. Proses Upload Gambar (Jika ada)
             if ($request->hasFile('image')) {
                 // Upload to storage/app/public/menus
                 $path = $request->file('image')->store('menus', 'public');
                 $data['image_path'] = $path;
             }
 
-            // By default new menus are available
-            $data['is_available'] = true;
+            // 2. Tangkap Status Ketersediaan dari Form Toggle
+            // Form akan mengirim 'is_available' jika toggle menyala (checked).
+            // filter_var digunakan agar nilai seperti "1", "true", atau "on" terbaca sebagai true.
+            if ($request->has('is_available')) {
+                $data['is_available'] = filter_var($request->is_available, FILTER_VALIDATE_BOOLEAN);
+            } else {
+                // Jika toggle mati (tidak dicentang), nilainya false
+                $data['is_available'] = false;
+            }
 
+            // 3. Simpan ke Database
             $menu = Menu::create($data);
 
+            // 4. Kembalikan Response JSON agar dibaca oleh frontend
             return response()->json([
                 'status' => 'success',
                 'message' => 'Menu berhasil ditambahkan',

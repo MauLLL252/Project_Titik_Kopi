@@ -136,8 +136,8 @@
                                  : type === 'diproses' ? 'text-on-surface bg-surface-container-high'
                                  : 'text-on-surface-variant bg-surface-container-high';
                 
-                const tableLabel = order.order_type === 'dine_in' && order.table 
-                                   ? `MEJA ${order.table.table_number}` 
+                const tableLabel = order.order_type === 'dine_in' 
+                                   ? (order.table ? `MEJA ${order.table.table_number}` : (order.table_number ? `MEJA ${order.table_number}` : 'Dine-in'))
                                    : 'Bungkus';
 
                 let itemsHtml = '';

@@ -9,15 +9,7 @@ class Order extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'order_number',
-        'shift_id',
-        'table_id',
-        'order_type',
-        'status',
-        'total_amount',
-        'notes',
-    ];
+    protected $guarded = ['id'];
 
     public function shift()
     {

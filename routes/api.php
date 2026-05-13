@@ -29,12 +29,13 @@ Route::prefix('cashier')->group(function () {
     Route::put('/menus/{id}', [MenuManagementController::class, 'update']);
     Route::patch('/menus/{id}/toggle-availability', [MenuManagementController::class, 'toggleAvailability']);
 
+    // Dashboard Kanban (from previous request)
+    Route::get('/orders/kanban', [CashierDashboardController::class, 'getKanbanOrders']);
+
     // History
     Route::get('/orders/history', [OrderHistoryController::class, 'index']);
     Route::get('/orders/{id}', [OrderHistoryController::class, 'show']);
-    
-    // Dashboard Kanban (from previous request)
-    Route::get('/orders/kanban', [CashierDashboardController::class, 'getKanbanOrders']);
+
     Route::patch('/orders/{id}/status', [CashierDashboardController::class, 'updateOrderStatus']);
     Route::post('/shifts/open', [CashierDashboardController::class, 'openShift']);
     Route::post('/shifts/close', [CashierDashboardController::class, 'closeShift']);

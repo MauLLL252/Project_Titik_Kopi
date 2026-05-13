@@ -9,13 +9,7 @@ class OrderItem extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'order_id',
-        'menu_id',
-        'quantity',
-        'subtotal',
-        'notes',
-    ];
+    protected $guarded = ['id'];
 
     public function order()
     {

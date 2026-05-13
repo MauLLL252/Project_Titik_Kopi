@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('index');
+    $menus = \App\Models\Menu::where('is_available', true)->take(8)->get();
+    return view('index', compact('menus'));
 });
 
 use App\Http\Controllers\AuthController;
@@ -40,6 +41,10 @@ Route::middleware('auth')->prefix('cashier')->group(function () {
     Route::get('/menu', function () {
         return view('cashier.menu');
     })->name('cashier.menus.index');
+
+    Route::get('/menu/create', function () {
+        return view('cashier.menu_create');
+    })->name('cashier.menus.create');
 
     Route::get('/reports', [ReportController::class, 'index'])->name('cashier.reports.index');
     

@@ -21,10 +21,10 @@
                 <h1 class="font-h1 text-h1 text-primary">Manajemen Menu</h1>
                 <p class="font-body-md text-body-md text-on-surface-variant mt-xs">Kelola ketersediaan dan harga produk.</p>
             </div>
-            <button onclick="alert('Fitur Tambah Menu (Memerlukan Modal Dialog)')" class="bg-primary text-on-primary font-button text-button px-md py-sm rounded-lg flex items-center gap-sm hover:opacity-90 transition-opacity">
+            <a href="{{ route('cashier.menus.create') }}" class="bg-primary text-on-primary font-button text-button px-md py-sm rounded-lg flex items-center gap-sm hover:opacity-90 transition-opacity">
                 <span class="material-symbols-outlined">add</span>
                 Tambah Menu
-            </button>
+            </a>
         </div>
 
         <!-- Filters & Categories -->
