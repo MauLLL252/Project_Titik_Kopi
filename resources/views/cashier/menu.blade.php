@@ -30,10 +30,9 @@
         <!-- Filters & Categories -->
         <div class="flex flex-wrap gap-sm mb-lg border-b border-outline-variant/30 pb-sm">
             <button data-category="semua" class="category-btn filter-active px-md py-xs rounded-full bg-surface text-on-surface-variant font-label-sm text-label-sm border border-outline-variant hover:bg-surface-variant/50 transition-colors">Semua</button>
-            <button data-category="kopi-panas" class="category-btn px-md py-xs rounded-full bg-surface text-on-surface-variant font-label-sm text-label-sm border border-outline-variant hover:bg-surface-variant/50 transition-colors">Kopi Panas</button>
-            <button data-category="es-kopi" class="category-btn px-md py-xs rounded-full bg-surface text-on-surface-variant font-label-sm text-label-sm border border-outline-variant hover:bg-surface-variant/50 transition-colors">Es Kopi</button>
-            <button data-category="non-kopi" class="category-btn px-md py-xs rounded-full bg-surface text-on-surface-variant font-label-sm text-label-sm border border-outline-variant hover:bg-surface-variant/50 transition-colors">Non-Kopi</button>
-            <button data-category="cemilan" class="category-btn px-md py-xs rounded-full bg-surface text-on-surface-variant font-label-sm text-label-sm border border-outline-variant hover:bg-surface-variant/50 transition-colors">Cemilan</button>
+            @foreach($categories as $category)
+            <button data-category="{{ strtolower($category->slug) }}" class="category-btn px-md py-xs rounded-full bg-surface text-on-surface-variant font-label-sm text-label-sm border border-outline-variant hover:bg-surface-variant/50 transition-colors">{{ $category->name }}</button>
+            @endforeach
             
             <div class="ml-auto flex items-center bg-surface border border-outline-variant rounded-lg px-sm py-xs focus-within:border-primary transition-colors">
                 <span class="material-symbols-outlined text-on-surface-variant text-sm">search</span>
@@ -143,9 +142,9 @@
                         <div>
                             <div class="flex justify-between items-start mb-xs">
                                 <h3 class="font-h3 text-h3 text-on-surface text-lg">${menu.name}</h3>
-                                <button onclick="alert('Fitur Edit Menu (ID: ${menu.id})')" class="text-on-surface-variant hover:text-primary transition-colors">
+                                <a href="/cashier/menu/${menu.id}/edit" class="text-on-surface-variant hover:text-primary transition-colors">
                                     <span class="material-symbols-outlined text-[20px]">edit</span>
-                                </button>
+                                </a>
                             </div>
                             <p class="font-caption text-caption text-on-surface-variant mb-md line-clamp-2">${menu.description || 'Tidak ada deskripsi'}</p>
                         </div>

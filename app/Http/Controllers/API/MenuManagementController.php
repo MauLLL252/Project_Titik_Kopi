@@ -107,6 +107,11 @@ class MenuManagementController extends Controller
                 // Store new image
                 $path = $request->file('image')->store('menus', 'public');
                 $data['image_path'] = $path;
+            } elseif ($request->input('remove_image') == '1') {
+                if ($menu->image_path && Storage::disk('public')->exists($menu->image_path)) {
+                    Storage::disk('public')->delete($menu->image_path);
+                }
+                $data['image_path'] = null;
             }
 
             $menu->update($data);
@@ -150,6 +155,28 @@ class MenuManagementController extends Controller
             return response()->json([
                 'status' => 'error',
                 'message' => 'Gagal mengubah status ketersediaan'
+            ], 500);
+        }
+    }
+
+    /**
+     * Endpoint DELETE /api/cashier/menus/{id}
+     * Hapus Menu (Soft Delete)
+     */
+    public function destroy($id)
+    {
+        try {
+            $menu = Menu::findOrFail($id);
+            $menu->delete();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Menu berhasil dihapus'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Gagal menghapus menu: ' . $e->getMessage()
             ], 500);
         }
     }

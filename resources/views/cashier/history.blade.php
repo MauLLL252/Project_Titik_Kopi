@@ -65,7 +65,7 @@
                         <div class="flex bg-surface-container rounded-lg p-xs" id="statusFilters">
                             <button data-status="semua" class="status-btn filter-active px-md py-xs rounded-md font-label-sm text-label-sm shadow-sm transition-colors text-on-surface-variant">Semua</button>
                             <button data-status="selesai" class="status-btn px-md py-xs rounded-md text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors">Selesai</button>
-                            <button data-status="batal" class="status-btn px-md py-xs rounded-md text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors">Batal</button>
+                            <button data-status="diarsipkan" class="status-btn px-md py-xs rounded-md text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors">Diarsipkan</button>
                             <button data-status="menunggu" class="status-btn px-md py-xs rounded-md text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors">Menunggu</button>
                             <button data-status="diproses" class="status-btn px-md py-xs rounded-md text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors">Diproses</button>
                         </div>
@@ -210,6 +210,7 @@
                         <div>
                             <span class="font-h3 text-h3 ${isBatal ? 'text-on-surface-variant line-through' : 'text-primary'}">${order.order_number}</span>
                             <div class="font-caption text-caption text-on-surface-variant mt-xs">${order.time} - ${order.date}</div>
+                            ${order.customer_name ? `<div class="font-label-sm text-label-sm text-on-surface flex items-center gap-1 mt-1"><span class="material-symbols-outlined text-[14px]">person</span> ${order.customer_name}</div>` : ''}
                         </div>
                         <span class="inline-flex items-center px-sm py-xs rounded-full ${badgeClass} font-label-sm text-[11px] uppercase tracking-wider">${order.status}</span>
                     </div>
@@ -271,6 +272,7 @@
                 <div class="flex flex-col gap-sm mb-md bg-surface-container p-md rounded-lg">
                     <div class="flex justify-between"><span class="text-on-surface-variant">Status</span> <span class="font-medium">${order.status}</span></div>
                     <div class="flex justify-between"><span class="text-on-surface-variant">Tipe</span> <span class="font-medium">${order.is_takeaway ? 'Takeaway' : 'Dine In'}</span></div>
+                    ${order.customer_name ? `<div class="flex justify-between"><span class="text-on-surface-variant">Pelanggan</span> <span class="font-medium">${order.customer_name}</span></div>` : ''}
                     ${!order.is_takeaway && order.table ? `<div class="flex justify-between"><span class="text-on-surface-variant">Meja</span> <span class="font-medium">${order.table.table_number}</span></div>` : ''}
                     <div class="flex justify-between"><span class="text-on-surface-variant">Waktu</span> <span class="font-medium">${order.date} ${order.time}</span></div>
                     ${order.shift && order.shift.user ? `<div class="flex justify-between"><span class="text-on-surface-variant">Kasir</span> <span class="font-medium">${order.shift.user.name}</span></div>` : ''}

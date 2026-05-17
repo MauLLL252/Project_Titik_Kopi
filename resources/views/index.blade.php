@@ -76,9 +76,23 @@
             box-shadow: 0 10px 40px -10px rgba(62, 39, 35, 0.15);
         }
         .dot-pattern {
-            background-color: #FAF7F2;
+            background-color: #FCFAF8;
             background-image: radial-gradient(rgba(62, 39, 35, 0.15) 1.5px, transparent 1.5px);
             background-size: 24px 24px;
+        }
+        .nav-item.active {
+            font-weight: 700;
+            color: #3E2723;
+        }
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 100%;
+            height: 3px;
+            background-color: #3E2723;
+            border-radius: 2px;
         }
     </style>
 </head>
@@ -94,13 +108,14 @@
                 <span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">coffee</span>
                 Titik Kopi.
             </a>
-            <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-primary/80">
-                <a href="#beranda" class="hover:text-secondary transition-colors">Beranda</a>
-                <a href="#menu" class="hover:text-secondary transition-colors">Menu</a>
-                <a href="#galeri" class="hover:text-secondary transition-colors">Galeri</a>
-                <a href="#tentang" class="hover:text-secondary transition-colors">Tentang Kami</a>
+            <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-primary/80" id="nav-links">
+                <a href="#beranda" class="nav-item hover:text-secondary transition-colors relative pb-1">Beranda</a>
+                <a href="#menu" class="nav-item hover:text-secondary transition-colors relative pb-1">Menu</a>
+                <a href="#lokasi" class="nav-item hover:text-secondary transition-colors relative pb-1">Lokasi</a>
+                <a href="#galeri" class="nav-item hover:text-secondary transition-colors relative pb-1">Galeri</a>
+                <a href="#filosofi" class="nav-item hover:text-secondary transition-colors relative pb-1">Tentang Kami</a>
             </div>
-            <a href="/login" class="bg-primary text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-primary/90 hover:scale-105 active:scale-95 transition-all shadow-lg flex items-center gap-2">
+            <a href="/pilih-meja" class="bg-primary text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-primary/90 hover:scale-105 active:scale-95 transition-all shadow-lg flex items-center gap-2">
                 Pesan Sekarang
             </a>
         </div>
@@ -188,6 +203,97 @@
         <div id="empty-state" class="hidden text-center py-16">
             <span class="material-symbols-outlined text-6xl text-primary/20 mb-4">search_off</span>
             <p class="text-lg text-primary/60 font-medium">Belum ada menu di kategori ini.</p>
+        </div>
+    </section>
+
+    <!-- Lokasi Section -->
+    <section id="lokasi" class="py-24 px-4 max-w-7xl mx-auto">
+        <!-- Hero Banner Lokasi -->
+        <div class="relative w-full h-[400px] rounded-[2.5rem] overflow-hidden mb-16 shadow-2xl" data-aos="zoom-in">
+            <img src="https://images.unsplash.com/photo-1559525839-b184a4d698c7?q=80&w=2000&auto=format&fit=crop" class="w-full h-full object-cover" alt="Lokasi Warkop Titik Kopi">
+            <!-- Overlay gelap gradasi dari bawah -->
+            <div class="absolute inset-0 bg-gradient-to-t from-[#2C1A14]/90 via-[#2C1A14]/40 to-transparent"></div>
+            <!-- Teks di pojok kiri bawah -->
+            <div class="absolute bottom-8 left-8 md:bottom-12 md:left-12 text-white z-10">
+                <h2 class="text-3xl md:text-5xl font-bold mb-3 tracking-tight">Kunjungi Titik Temu Kami</h2>
+                <p class="text-white/80 md:text-lg max-w-xl font-medium">Ruang hangat untuk cerita dan secangkir kopi berkualitas di jantung kota Bekasi.</p>
+            </div>
+        </div>
+
+        <!-- Section Info & Peta (Grid 2 Kolom) -->
+        <div class="grid lg:grid-cols-2 gap-8 mb-16">
+            <!-- Kolom Kiri: Alamat -->
+            <div class="bg-primary/5 rounded-[2.5rem] p-8 md:p-12 border border-primary/10 relative overflow-hidden group" data-aos="fade-right">
+                <div class="absolute -right-20 -top-20 w-64 h-64 bg-secondary/10 rounded-full blur-3xl group-hover:bg-secondary/20 transition-colors duration-700"></div>
+                
+                <div class="inline-flex items-center gap-2 bg-[#81B29A]/20 text-[#81B29A] px-4 py-2 rounded-full font-bold text-sm mb-6 relative z-10">
+                    <span class="material-symbols-outlined text-[18px]">location_on</span>
+                    ALAMAT KAMI
+                </div>
+                <h3 class="text-3xl md:text-4xl font-bold text-primary mb-4 relative z-10">Jl. Kali Abang Tengah No.8, Bekasi</h3>
+                <p class="text-primary/70 leading-relaxed mb-8 relative z-10 text-lg">
+                    Terletak di area yang tenang dengan rimbunnya pepohonan, Warkop Titik Kopi adalah tempat pelarian sempurna dari hiruk pikuk kota. Mudah dijangkau baik dengan kendaraan pribadi maupun transportasi umum.
+                </p>
+                
+                <div class="space-y-6 relative z-10">
+                    <div class="flex items-center gap-4 text-primary group/item cursor-pointer">
+                        <div class="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-secondary group-hover/item:text-white transition-all">
+                            <a class="material-symbols-outlined" href="https://wa.me/6281289073178" target="_blank">call</a>
+                        </div>
+                        <a class="font-bold text-lg" href="https://wa.me/6281289073178" target="_blank">+6281289073178</a>
+                    </div>
+                    <div class="flex items-center gap-4 text-primary group/item cursor-pointer">
+                        <div class="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-secondary group-hover/item:text-white transition-all">
+                            <span class="material-symbols-outlined">mail</span>
+                        </div>
+                        <a class="font-bold text-lg" href="mailto:[EMAIL_ADDRESS]" target="_blank">admin@titikkopi.id</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Peta -->
+            <div class="bg-primary rounded-[2.5rem] p-4 md:p-6 relative overflow-hidden group shadow-2xl" data-aos="fade-left">
+                <div class="w-full h-[300px] md:h-full rounded-[2rem] overflow-hidden relative">
+                    <img src="img/Warkop.png" class="tilt-effect w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700" alt="Peta Lokasi">
+                    <div class="absolute inset-0 bg-primary/20 group-hover:bg-primary/10 transition-colors duration-500"></div>
+                    
+                    <a href="https://www.google.com/maps/dir//Bina+Sarana+Informatika,+Jl.+Kali+Abang+Tengah+No.8,+Perwira,+Bekasi+Utara,+Bekasi,+West+Java+17122/data=!4m6!4m5!1m1!4e2!1m2!1m1!1s0x2e698bddb90ba0e5:0x6ca31bc5f1daa29e?sa=X&ved=1t:57443&ictx=111" target="_blank" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white text-primary px-8 py-4 rounded-full font-bold flex items-center gap-3 hover:scale-110 active:scale-95 hover:bg-secondary hover:text-white transition-all shadow-[0_10px_40px_rgba(0,0,0,0.2)] z-10">
+                        <span class="material-symbols-outlined">map</span>
+                        Buka di Google Maps
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Jam Operasional -->
+        <div class="bg-white border border-outline-variant/30 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[2.5rem] p-8 md:p-12 mb-16" data-aos="fade-up">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                <!-- Kiri -->
+                <div class="lg:w-1/3">
+                    <div class="inline-flex items-center gap-2 bg-secondary/10 text-secondary px-4 py-2 rounded-full font-bold text-sm mb-4">
+                        <span class="material-symbols-outlined text-[18px]">schedule</span>
+                        JADWAL BUKA
+                    </div>
+                    <h3 class="text-3xl font-bold text-primary mb-3">Jam Operasional</h3>
+                    <p class="text-primary/70 text-lg">Pintu kami selalu terbuka untuk menyambut ceritamu di waktu-waktu berikut.</p>
+                </div>
+                
+                <!-- Kanan -->
+                <div class="lg:w-2/3 flex flex-col sm:flex-row gap-4">
+                    <div class="flex-1 bg-background hover:bg-white p-6 rounded-3xl border border-primary/5 hover:border-secondary/30 hover:shadow-lg transition-all group">
+                        <h4 class="font-bold text-primary/70 mb-2 uppercase tracking-wider text-sm">Senin - Kamis</h4>
+                        <p class="text-[#2C1A14] font-black text-2xl group-hover:text-secondary transition-colors">08:00 <span class="text-primary/30 mx-1">-</span> 22:00</p>
+                    </div>
+                    <div class="flex-1 bg-background hover:bg-white p-6 rounded-3xl border border-primary/5 hover:border-secondary/30 hover:shadow-lg transition-all group">
+                        <h4 class="font-bold text-primary/70 mb-2 uppercase tracking-wider text-sm">Jumat - Sabtu</h4>
+                        <p class="text-[#2C1A14] font-black text-2xl group-hover:text-secondary transition-colors">08:00 <span class="text-primary/30 mx-1">-</span> 23:00</p>
+                    </div>
+                    <div class="flex-1 bg-background hover:bg-white p-6 rounded-3xl border border-primary/5 hover:border-secondary/30 hover:shadow-lg transition-all group">
+                        <h4 class="font-bold text-primary/70 mb-2 uppercase tracking-wider text-sm">Minggu</h4>
+                        <p class="text-[#2C1A14] font-black text-2xl group-hover:text-secondary transition-colors">07:00 <span class="text-primary/30 mx-1">-</span> 21:00</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -286,12 +392,18 @@
                     "Bekerja dari Warkop Titik Kopi adalah pengalaman yang sangat tenang. Es Kopi Susu Titik-nya memiliki keseimbangan yang sempurna antara manis dan creamy. Menjadikannya teman ideal untuk menyelesaikan pekerjaan. Rasa nyamannya sangat pantas untuk saya prefferensikan."
                 </p>
                 <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center font-bold text-lg">SR</div>
-                    <div>
-                        <h4 class="font-bold">Siti Rahmawati</h4>
-                        <span class="text-sm text-primary/60">Pekerja Lepas</span>
-                    </div>
-                </div>
+    <!-- Ganti URL_GAMBAR_DI_SINI dengan path atau link gambar kamu -->
+    <img 
+        src="img/a.png" 
+        alt="Foto Profil" 
+        class="w-12 h-12 rounded-full object-cover shadow-sm"
+    />
+    
+    <div>
+        <h4 class="font-bold">Aureal Naila Belindasari</h4>
+        <span class="text-sm text-primary/60">Pekerja Lepas</span>
+    </div>
+</div>
             </div>
 
             <!-- Testimonial 2 -->
@@ -301,49 +413,90 @@
                     "Saya sangat terkesan menikmati V60 Pour Over di sini. Baristanya membawa sayap ke dunia kopi yang memiliki rasa karamel dan florall. Ini membuat setiap tegukan menjadi pengalaman antusias yang menyenangkan. Suasananya juga bikin betah ngobrol santai bersama teman."
                 </p>
                 <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 bg-secondary text-white rounded-full flex items-center justify-center font-bold text-lg">AP</div>
-                    <div>
-                        <h4 class="font-bold">Andi Pratama</h4>
-                        <span class="text-sm text-primary/60">Mahasiswa</span>
-                    </div>
+                    <img 
+        src="img/n.png" 
+        alt="Foto Profil" 
+        class="w-12 h-12 rounded-full object-cover shadow-sm"
+    />
+    
+    <div>
+        <h4 class="font-bold">Nabila Laila Safitri</h4>
+        <span class="text-sm text-primary/60">Mahasiswa</span>
+    </div>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="bg-secondary text-white py-12 px-4 mt-12 relative z-10">
+    <footer class="bg-primary text-white py-12 px-4 mt-12 relative z-10">
         <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
             <div class="flex items-center gap-2 text-xl font-bold">
                 <span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">coffee</span>
-                Titik Kopi.
+                Warkop Titik Kopi
             </div>
             <div class="flex gap-6 text-sm font-medium text-white/80">
-                <a href="#" class="hover:text-white transition-colors">Beranda</a>
-                <a href="#menu" class="hover:text-white transition-colors">Menu</a>
-                <a href="#" class="hover:text-white transition-colors">Instagram</a>
-                <a href="#" class="hover:text-white transition-colors">WhatsApp</a>
+                <a href="#filosofi" class="hover:text-white transition-colors">Tentang Kami</a>
+                <a href="#lokasi" class="hover:text-white transition-colors">Lokasi</a>
+                <a href="https://wa.me/6281289073178" class="hover:text-white transition-colors">WhatsApp</a>
+                <a href="https://www.instagram.com/maulzzz_9/" class="hover:text-white transition-colors">Instagram</a>
             </div>
             <div class="text-sm text-white/70 text-center md:text-right">
-                &copy; {{ date('Y') }} Warkop Titik Kopi. Menyeduh dengan hati.
+                &copy; {{ date('Y') }} Warkop Titik Kopi.
             </div>
         </div>
     </footer>
 
+    <!-- Image Lightbox Modal -->
+    <div id="image-modal" class="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm hidden flex-col items-center justify-center opacity-0 transition-opacity duration-300">
+        <button id="modal-close" class="absolute top-6 right-6 text-white hover:text-secondary transition-colors z-10">
+            <span class="material-symbols-outlined text-5xl drop-shadow-md cursor-pointer">close</span>
+        </button>
+        <div class="relative w-full h-full flex flex-col items-center justify-center p-4 md:p-12" id="modal-backdrop">
+            <img id="modal-image" src="" class="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl transform scale-95 transition-transform duration-300 select-none" alt="Enlarged view">
+            <p id="modal-caption" class="text-white/90 text-xl font-medium mt-6 tracking-wide drop-shadow-md"></p>
+        </div>
+    </div>
+
     @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // --- Navbar Scroll Effect ---
-            const navbar = document.getElementById('navbar');
+            // --- Navbar Scroll Effect & Scroll Spy ---
+            const navbar = document.getElementById('navbar') || document.querySelector('nav');
+            const sections = document.querySelectorAll('section');
+            const navItems = document.querySelectorAll('.nav-item');
+
             window.addEventListener('scroll', () => {
-                if (window.scrollY > 50) {
-                    navbar.classList.add('py-2');
-                    navbar.classList.remove('py-4');
-                } else {
-                    navbar.classList.add('py-4');
-                    navbar.classList.remove('py-2');
+                // Navbar minimize
+                if (navbar) {
+                    if (window.scrollY > 50) {
+                        navbar.classList.add('py-2');
+                        navbar.classList.remove('py-4');
+                    } else {
+                        navbar.classList.add('py-4');
+                        navbar.classList.remove('py-2');
+                    }
                 }
+
+                // Scroll Spy
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (scrollY >= (sectionTop - 300)) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navItems.forEach(item => {
+                    item.classList.remove('active');
+                    if (item.getAttribute('href') === `#${current}`) {
+                        item.classList.add('active');
+                    }
+                });
             });
+            
+            // Trigger scroll event on load
+            window.dispatchEvent(new Event('scroll'));
 
             // --- Menu Filtering via Fetch API ---
             const filterBtns = document.querySelectorAll('.filter-btn');
@@ -514,6 +667,63 @@
                 });
             };
             initTiltEffect();
+            // --- Image Lightbox Modal ---
+            const polaroids = document.querySelectorAll('.polaroid');
+            const imageModal = document.getElementById('image-modal');
+            const modalImage = document.getElementById('modal-image');
+            const modalCaption = document.getElementById('modal-caption');
+            const modalClose = document.getElementById('modal-close');
+            const modalBackdrop = document.getElementById('modal-backdrop');
+            
+            polaroids.forEach(polaroid => {
+                polaroid.style.cursor = 'zoom-in';
+                polaroid.addEventListener('click', () => {
+                    const img = polaroid.querySelector('img');
+                    const caption = polaroid.getAttribute('data-caption');
+                    
+                    if (img && imageModal) {
+                        modalImage.src = img.src;
+                        modalCaption.textContent = caption || '';
+                        
+                        imageModal.classList.remove('hidden');
+                        imageModal.classList.add('flex');
+                        
+                        requestAnimationFrame(() => {
+                            imageModal.classList.remove('opacity-0');
+                            modalImage.classList.remove('scale-95');
+                            modalImage.classList.add('scale-100');
+                        });
+                        
+                        document.body.style.overflow = 'hidden';
+                    }
+                });
+            });
+            
+            const closeModal = () => {
+                if (imageModal && !imageModal.classList.contains('hidden')) {
+                    imageModal.classList.add('opacity-0');
+                    modalImage.classList.remove('scale-100');
+                    modalImage.classList.add('scale-95');
+                    
+                    setTimeout(() => {
+                        imageModal.classList.add('hidden');
+                        imageModal.classList.remove('flex');
+                        document.body.style.overflow = '';
+                    }, 300);
+                }
+            };
+            
+            if (modalClose) modalClose.addEventListener('click', closeModal);
+            if (modalBackdrop) {
+                modalBackdrop.addEventListener('click', (e) => {
+                    if (e.target !== modalImage) {
+                        closeModal();
+                    }
+                });
+            }
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeModal();
+            });
         });
     </script>
     

@@ -18,6 +18,51 @@ Route::get('/', function () {
     return view('index', compact('menus'));
 });
 
+Route::get('/pilih-meja', function () {
+    $tables = \App\Models\Table::orderBy('id')->get();
+    return view('pilih-meja', compact('tables'));
+});
+
+Route::post('/pilih-meja', function (\Illuminate\Http\Request $request) {
+    $request->validate(['table_id' => 'required']);
+    $table = \App\Models\Table::find($request->table_id);
+    if($table) {
+        $request->session()->put('table_id', $table->id);
+        $request->session()->put('table_name', $table->table_number);
+        $request->session()->put('notes', $request->notes);
+    }
+    return redirect('/pilih-menu');
+});
+
+use App\Http\Controllers\CustomerOrderController;
+Route::get('/pilih-menu', [CustomerOrderController::class, 'index'])->name('pilih-menu');
+Route::get('/keranjang', [CustomerOrderController::class, 'cart'])->name('keranjang');
+Route::post('/api/cart/update', [CustomerOrderController::class, 'updateCart'])->name('api.cart.update');
+use App\Http\Controllers\CheckoutController;
+Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+Route::post('/api/checkout/process', [CheckoutController::class, 'process'])->name('api.checkout.process');
+Route::post('/api/midtrans/webhook', [CheckoutController::class, 'webhook'])->name('api.midtrans.webhook');
+
+Route::get('/status', [CustomerOrderController::class, 'status'])->name('status');
+Route::get('/api/orders/{order_number}/status', [CustomerOrderController::class, 'checkStatus'])->name('api.status.check');
+
+// The old api/checkout was just for direct order creation without midtrans, we can keep it or remove it, but user might still have it in old code. We'll leave it.
+Route::post('/api/checkout', [\App\Http\Controllers\CustomerOrderController::class, 'store'])->name('api.checkout');
+
+// Admin/Cashier Routes
+use App\Http\Controllers\CashierTableController;
+use App\Http\Controllers\CashierPosController;
+
+Route::get('/cashier/tables', [CashierTableController::class, 'index'])->name('cashier.tables');
+Route::post('/cashier/tables/{id}/checkout', [CashierTableController::class, 'checkoutTable'])->name('cashier.tables.checkout');
+
+Route::get('/cashier/pos', [CashierPosController::class, 'pos'])->name('cashier.pos');
+Route::post('/cashier/pos', [CashierPosController::class, 'storePos'])->name('cashier.pos.store');
+
+Route::get('/pembayaran/sukses', function () {
+    return view('pembayaran-sukses');
+});
+
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingController;
@@ -39,12 +84,20 @@ Route::middleware('auth')->prefix('cashier')->group(function () {
     })->name('cashier.orders.index');
 
     Route::get('/menu', function () {
-        return view('cashier.menu');
+        $categories = \App\Models\Category::all();
+        return view('cashier.menu', compact('categories'));
     })->name('cashier.menus.index');
 
     Route::get('/menu/create', function () {
-        return view('cashier.menu_create');
+        $categories = \App\Models\Category::all();
+        return view('cashier.menu_create', compact('categories'));
     })->name('cashier.menus.create');
+
+    Route::get('/menu/{id}/edit', function ($id) {
+        $menu = \App\Models\Menu::with('category')->findOrFail($id);
+        $categories = \App\Models\Category::all();
+        return view('cashier.edit-menu', compact('menu', 'categories'));
+    })->name('cashier.menus.edit');
 
     Route::get('/reports', [ReportController::class, 'index'])->name('cashier.reports.index');
     

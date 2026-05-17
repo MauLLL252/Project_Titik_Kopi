@@ -2,7 +2,7 @@
 
 @section('content')
    <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col min-w-0 bg-background h-screen">
+    <div class="flex flex-col h-full bg-background">
         <header class="px-xl py-lg flex justify-between items-center border-b border-surface-dim">
             <div>
                 <h1 class="font-h2 text-h2 text-on-background">Daftar Pesanan Aktif</h1>
@@ -17,49 +17,51 @@
         </header>
 
         <!-- Kanban Board Container -->
-        <div class="flex-1 flex gap-lg px-xl py-lg overflow-x-auto bg-surface-bright/50">
-            
-            <!-- Column 1: Menunggu -->
-            <section class="flex-1 min-w-[320px] max-w-[400px] flex flex-col bg-surface-container-low rounded-xl border border-surface-dim p-sm">
-                <div class="flex justify-between items-center px-sm py-sm mb-sm border-b border-outline-variant/30">
-                    <h2 class="font-h3 text-h3 text-on-surface flex items-center gap-sm">
-                        <span class="w-3 h-3 rounded-full bg-error"></span> Menunggu
-                    </h2>
-                    <span id="count-menunggu" class="bg-surface-dim text-on-surface px-sm py-xs rounded-full font-label-sm text-label-sm">0</span>
-                </div>
-                <div id="col-menunggu" class="flex flex-col gap-md overflow-y-auto pr-xs pb-md custom-scrollbar">
-                    <!-- Dynamic Content -->
-                </div>
-            </section>
+        <div class="flex-1 p-8 overflow-y-auto bg-surface-bright/50">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 h-full">
+                
+                <!-- Column 1: Menunggu -->
+                <section class="flex flex-col h-full bg-surface-container-low rounded-xl border border-surface-dim p-sm shadow-sm">
+                    <div class="flex justify-between items-center px-sm py-sm mb-sm border-b border-outline-variant/30">
+                        <h2 class="font-h3 text-h3 text-on-surface flex items-center gap-sm">
+                            <span class="w-3 h-3 rounded-full bg-error"></span> Menunggu
+                        </h2>
+                        <span id="count-menunggu" class="bg-surface-dim text-on-surface px-sm py-xs rounded-full font-label-sm text-label-sm">0</span>
+                    </div>
+                    <div id="col-menunggu" class="flex flex-col gap-md overflow-y-auto pr-xs pb-md custom-scrollbar flex-1">
+                        <!-- Dynamic Content -->
+                    </div>
+                </section>
 
-            <!-- Column 2: Diproses -->
-            <section class="flex-1 min-w-[320px] max-w-[400px] flex flex-col bg-surface-container-low rounded-xl border border-surface-dim p-sm">
-                <div class="flex justify-between items-center px-sm py-sm mb-sm border-b border-outline-variant/30">
-                    <h2 class="font-h3 text-h3 text-on-surface flex items-center gap-sm">
-                        <span class="w-3 h-3 rounded-full bg-secondary-fixed-dim"></span> Diproses
-                    </h2>
-                    <span id="count-diproses" class="bg-surface-dim text-on-surface px-sm py-xs rounded-full font-label-sm text-label-sm">0</span>
-                </div>
-                <div id="col-diproses" class="flex flex-col gap-md overflow-y-auto pr-xs pb-md custom-scrollbar">
-                    <!-- Dynamic Content -->
-                </div>
-            </section>
+                <!-- Column 2: Diproses -->
+                <section class="flex flex-col h-full bg-surface-container-low rounded-xl border border-surface-dim p-sm shadow-sm">
+                    <div class="flex justify-between items-center px-sm py-sm mb-sm border-b border-outline-variant/30">
+                        <h2 class="font-h3 text-h3 text-on-surface flex items-center gap-sm">
+                            <span class="w-3 h-3 rounded-full bg-secondary-fixed-dim"></span> Diproses
+                        </h2>
+                        <span id="count-diproses" class="bg-surface-dim text-on-surface px-sm py-xs rounded-full font-label-sm text-label-sm">0</span>
+                    </div>
+                    <div id="col-diproses" class="flex flex-col gap-md overflow-y-auto pr-xs pb-md custom-scrollbar flex-1">
+                        <!-- Dynamic Content -->
+                    </div>
+                </section>
 
-            <!-- Column 3: Selesai -->
-            <section class="flex-1 min-w-[320px] max-w-[400px] flex flex-col bg-surface-container-low rounded-xl border border-surface-dim p-sm">
-                <div class="flex justify-between items-center px-sm py-sm mb-sm border-b border-outline-variant/30">
-                    <h2 class="font-h3 text-h3 text-on-surface flex items-center gap-sm text-on-surface-variant">
-                        <span class="w-3 h-3 rounded-full bg-outline"></span> Selesai
-                    </h2>
-                    <span id="count-selesai" class="bg-surface-dim text-on-surface px-sm py-xs rounded-full font-label-sm text-label-sm">0</span>
-                </div>
-                <div id="col-selesai" class="flex flex-col gap-md overflow-y-auto pr-xs pb-md custom-scrollbar">
-                    <!-- Dynamic Content -->
-                </div>
-            </section>
+                <!-- Column 3: Selesai -->
+                <section class="flex flex-col h-full bg-surface-container-low rounded-xl border border-surface-dim p-sm shadow-sm">
+                    <div class="flex justify-between items-center px-sm py-sm mb-sm border-b border-outline-variant/30">
+                        <h2 class="font-h3 text-h3 text-on-surface flex items-center gap-sm text-on-surface-variant">
+                            <span class="w-3 h-3 rounded-full bg-outline"></span> Selesai
+                        </h2>
+                        <span id="count-selesai" class="bg-surface-dim text-on-surface px-sm py-xs rounded-full font-label-sm text-label-sm">0</span>
+                    </div>
+                    <div id="col-selesai" class="flex flex-col gap-md overflow-y-auto pr-xs pb-md custom-scrollbar flex-1">
+                        <!-- Dynamic Content -->
+                    </div>
+                </section>
 
+            </div>
         </div>
-    </main>
+    </div>
 @endsection
 
 @push('scripts')
@@ -155,9 +157,12 @@
 
                 let cardHtml = `
                 <article class="bg-surface rounded-lg p-md border ${type === 'menunggu' ? 'border-primary-fixed-dim shadow-level-2' : 'border-surface-dim'} flex flex-col gap-sm relative ${type === 'selesai' ? 'opacity-70 hover:opacity-100 transition-opacity grayscale hover:grayscale-0' : ''}">
-                    <div class="flex justify-between items-start">
-                        <span class="font-button text-button ${labelColor} px-sm py-xs rounded border">${tableLabel}</span>
-                        <span class="font-caption text-caption text-on-surface-variant bg-surface-container px-2 py-1 rounded">${order.order_number}</span>
+                    <div class="flex flex-col gap-1 mb-sm">
+                        <div class="flex justify-between items-start">
+                            <span class="font-button text-button ${labelColor} px-sm py-xs rounded border">${tableLabel}</span>
+                            <span class="font-caption text-caption text-on-surface-variant bg-surface-container px-2 py-1 rounded">${order.order_number}</span>
+                        </div>
+                        ${order.customer_name ? `<div class="font-label-sm text-label-sm text-on-surface flex items-center gap-1 mt-1"><span class="material-symbols-outlined text-[16px] text-on-surface-variant">person</span> ${order.customer_name}</div>` : ''}
                     </div>
                     
                     <div class="font-caption text-caption text-on-surface-variant mb-xs flex items-center gap-xs">

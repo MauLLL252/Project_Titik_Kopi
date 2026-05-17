@@ -22,6 +22,7 @@ class OrderResource extends JsonResource
             'order_type' => $this->order_type,
             'is_takeaway' => $this->table_id === null || $this->order_type === 'takeaway',
             'total_amount' => $this->total_amount,
+            'customer_name' => $this->customer_name,
             'notes' => $this->notes,
             // Format waktu & tanggal sesuai instruksi
             'time' => Carbon::parse($this->created_at)->format('H:i') . ' WIB',

@@ -27,6 +27,7 @@ Route::prefix('cashier')->group(function () {
     Route::get('/menus', [MenuManagementController::class, 'index']);
     Route::post('/menus', [MenuManagementController::class, 'store']);
     Route::put('/menus/{id}', [MenuManagementController::class, 'update']);
+    Route::delete('/menus/{id}', [MenuManagementController::class, 'destroy']);
     Route::patch('/menus/{id}/toggle-availability', [MenuManagementController::class, 'toggleAvailability']);
 
     // Dashboard Kanban (from previous request)

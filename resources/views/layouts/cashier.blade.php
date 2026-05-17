@@ -157,7 +157,9 @@
             @php
                 $navLinks = [
                     ['route' => 'cashier.dashboard', 'icon' => 'dashboard', 'label' => 'Dashboard'],
+                    ['route' => 'cashier.pos', 'icon' => 'point_of_sale', 'label' => 'POS Terminal'],
                     ['route' => 'cashier.orders.index', 'icon' => 'receipt_long', 'label' => 'Pesanan'],
+                    ['route' => 'cashier.tables', 'icon' => 'table_restaurant', 'label' => 'Meja'],
                     ['route' => 'cashier.menus.index', 'icon' => 'coffee_maker', 'label' => 'Menu'],
                     ['route' => 'cashier.reports.index', 'icon' => 'analytics', 'label' => 'Laporan'],
                     ['route' => 'cashier.settings', 'icon' => 'settings', 'label' => 'Pengaturan'],
