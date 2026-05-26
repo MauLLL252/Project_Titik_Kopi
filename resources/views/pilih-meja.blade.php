@@ -57,10 +57,6 @@
                     <button class="lg:hidden w-10 h-10 flex items-center justify-center rounded-full bg-stone-100 text-primary">
                         <span class="material-symbols-outlined">menu</span>
                     </button>
-                    <!-- User Icon -->
-                    <div class="hidden lg:flex w-10 h-10 rounded-full bg-stone-100 items-center justify-center cursor-pointer border border-stone-200">
-                        <span class="material-symbols-outlined text-primary">person</span>
-                    </div>
                 </div>
             </div>
         </div>

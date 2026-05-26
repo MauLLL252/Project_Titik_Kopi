@@ -66,15 +66,12 @@
                     <a href="/pilih-meja" class="hover:text-secondary transition-colors">Meja</a>
                     <a href="/pilih-menu" class="hover:text-secondary transition-colors">Menu</a>
                     <a href="/keranjang" class="hover:text-secondary transition-colors">Keranjang</a>
-                    <a href="/status" class="relative text-primary font-bold after:content-[''] after:absolute after:left-0 after:-bottom-2 after:w-full after:h-[3px] after:bg-success after:rounded-full">Status</a>
+                    <a href="/status" class="relative text-primary font-bold after:content-[''] after:absolute after:left-0 after:-bottom-2 after:w-full after:h-[3px] after:bg-primary after:rounded-full">Status</a>
                 </div>
 
                 <div class="flex items-center gap-4">
                     <div class="hidden md:flex relative cursor-pointer text-primary hover:text-secondary transition-colors">
                         <span class="material-symbols-outlined text-2xl">shopping_cart</span>
-                    </div>
-                    <div class="hidden lg:flex w-10 h-10 rounded-full border border-stone-300 items-center justify-center cursor-pointer">
-                        <span class="material-symbols-outlined text-primary">person</span>
                     </div>
                     <a href="/pilih-menu" class="hidden md:flex bg-primary text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-primary/90 transition-all shadow-md">
                         Pesan
@@ -182,10 +179,10 @@
                             </div>
                             <div class="flex-1 step-box transition-all p-4 -mt-3 rounded-xl" id="box-3">
                                 <div class="flex justify-between items-start mb-1">
-                                    <h3 class="font-bold text-lg" id="title-3">Siap Diambil</h3>
+                                    <h3 class="font-bold text-lg" id="title-3">Siap Diantarkan</h3>
                                     <span class="text-xs font-semibold" id="time-3">--:--</span>
                                 </div>
-                                <p class="text-sm" id="desc-3">Pesanan Anda siap untuk diambil atau sedang diantarkan.</p>
+                                <p class="text-sm" id="desc-3">Pesanan Anda sedang diantarkan.</p>
                             </div>
                         </div>
                     </div>

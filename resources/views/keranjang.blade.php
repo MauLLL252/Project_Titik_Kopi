@@ -60,16 +60,13 @@
                 <div class="hidden lg:flex items-center gap-8 text-sm font-semibold text-primary/80">
                     <a href="/pilih-meja" class="hover:text-secondary transition-colors">Meja</a>
                     <a href="/pilih-menu" class="hover:text-secondary transition-colors">Menu</a>
-                    <a href="/keranjang" class="relative text-primary font-bold after:content-[''] after:absolute after:left-0 after:-bottom-2 after:w-full after:h-[3px] after:bg-success after:rounded-full">Keranjang</a>
+                    <a href="/keranjang" class="relative text-primary font-bold after:content-[''] after:absolute after:left-0 after:-bottom-2 after:w-full after:h-[3px] after:bg-primary after:rounded-full">Keranjang</a>
                     <a href="#" class="hover:text-secondary transition-colors">Status</a>
                 </div>
 
                 <div class="flex items-center gap-4">
                     <div class="hidden md:flex relative cursor-pointer text-primary hover:text-secondary transition-colors">
                         <span class="material-symbols-outlined text-2xl">shopping_cart</span>
-                    </div>
-                    <div class="hidden lg:flex w-10 h-10 rounded-full border border-stone-300 items-center justify-center cursor-pointer">
-                        <span class="material-symbols-outlined text-primary">person</span>
                     </div>
                     <a href="/pilih-menu" class="hidden md:flex bg-primary text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-primary/90 transition-all shadow-md">
                         Tambah Menu
