@@ -29,6 +29,8 @@
 </style>
 <!-- SweetAlert2 for nice alerts -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<!-- Midtrans Snap JS -->
+<script src="{{ config('midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}" data-client-key="{{ config('midtrans.client_key') }}"></script>
 @endpush
 
 @section('content')
@@ -108,11 +110,17 @@
         <!-- Header Right -->
         <div class="p-5 pb-4 border-b border-stone-100 flex justify-between items-center">
             <h2 class="text-xl font-bold text-stone-800">Ringkasan Pesanan</h2>
-            <span class="bg-stone-100 text-stone-500 px-2 py-1 rounded text-xs font-bold uppercase tracking-wider border border-stone-200">Takeaway Mode</span>
+            @if(isset($table) && $table)
+                <span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-bold uppercase tracking-wider border border-green-200">Meja {{ $table->table_number }} (Dine-in)</span>
+            @else
+                <span class="bg-stone-100 text-stone-500 px-2 py-1 rounded text-xs font-bold uppercase tracking-wider border border-stone-200">Takeaway Mode</span>
+            @endif
         </div>
 
-        <!-- Customer Input -->
+        <!-- Customer Input & Meta -->
         <div class="p-5 border-b border-stone-100 bg-stone-50/50">
+            <input type="hidden" id="tableId" value="{{ isset($table) && $table ? $table->id : '' }}">
+            <input type="hidden" id="orderType" value="{{ isset($table) && $table ? 'dine_in' : 'takeaway' }}">
             <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">Data Pelanggan (Wajib)</label>
             <div class="relative">
                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm">person</span>
@@ -146,6 +154,28 @@
                 </div>
             </div>
 
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">Metode Pembayaran</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="selectPayment('cash')" id="pm-cash"
+                        class="pm-card group relative flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 border-[#3E2723] bg-[#3E2723]/5 text-[#3E2723] transition-all">
+                        <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">payments</span>
+                        <span class="text-xs font-bold">Tunai</span>
+                        <div class="absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full border-2 border-[#3E2723] flex items-center justify-center">
+                            <div class="w-1.5 h-1.5 rounded-full bg-[#3E2723]"></div>
+                        </div>
+                    </button>
+                    <button type="button" onclick="selectPayment('qris')" id="pm-qris"
+                        class="pm-card group relative flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 border-stone-200 bg-white text-stone-500 hover:border-stone-300 transition-all">
+                        <span class="material-symbols-outlined text-xl">qr_code_scanner</span>
+                        <span class="text-xs font-bold">QRIS</span>
+                        <div class="absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full border-2 border-stone-300 flex items-center justify-center">
+                        </div>
+                    </button>
+                </div>
+                <input type="hidden" id="paymentMethod" value="cash">
+            </div>
+
             <button onclick="processPayment()" id="btnProcess" class="w-full bg-[#3E2723] text-white py-4 rounded-xl font-bold text-lg hover:bg-stone-800 transition-colors shadow-md flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
                 <span class="material-symbols-outlined">payments</span>
                 Proses Pembayaran
@@ -173,6 +203,32 @@
     const taxDisplay = document.getElementById('taxDisplay');
     const totalDisplay = document.getElementById('totalDisplay');
     const customerNameInput = document.getElementById('customerName');
+    const paymentMethodSelect = document.getElementById('paymentMethod');
+    const tableIdInput = document.getElementById('tableId');
+    const orderTypeInput = document.getElementById('orderType');
+
+    // --- Payment Method Card Selection ---
+    function selectPayment(method) {
+        paymentMethodSelect.value = method;
+        // Reset all cards
+        document.querySelectorAll('.pm-card').forEach(card => {
+            card.className = 'pm-card group relative flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 border-stone-200 bg-white text-stone-500 hover:border-stone-300 transition-all';
+            const dot = card.querySelector('div > div');
+            if (dot) dot.remove();
+            const ring = card.querySelector('.rounded-full');
+            if (ring) ring.className = 'absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full border-2 border-stone-300 flex items-center justify-center';
+        });
+        // Activate selected
+        const active = document.getElementById('pm-' + method);
+        if (active) {
+            active.className = 'pm-card group relative flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 border-[#3E2723] bg-[#3E2723]/5 text-[#3E2723] transition-all';
+            const ring = active.querySelector('.rounded-full');
+            if (ring) {
+                ring.className = 'absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full border-2 border-[#3E2723] flex items-center justify-center';
+                ring.innerHTML = '<div class="w-1.5 h-1.5 rounded-full bg-[#3E2723]"></div>';
+            }
+        }
+    }
 
     // --- Helpers ---
     const formatRupiah = (number) => {
@@ -349,6 +405,9 @@
                 },
                 body: JSON.stringify({
                     customer_name: customerName,
+                    order_type: orderTypeInput.value,
+                    table_id: tableIdInput.value,
+                    payment_method: paymentMethodSelect.value,
                     cart: cart.map(i => ({ id: i.id, qty: i.qty, price: i.price }))
                 })
             });
@@ -356,15 +415,49 @@
             const data = await response.json();
 
             if (response.ok && data.success) {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Pembayaran Berhasil!',
-                    text: `ID Pesanan: ${data.order_number}`,
-                    confirmButtonColor: '#3E2723'
-                }).then(() => {
-                    // Reset page
-                    window.location.reload();
-                });
+                if (data.snap_token) {
+                    // Start Midtrans Snap
+                    window.snap.pay(data.snap_token, {
+                        onSuccess: function(result) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Pembayaran Berhasil!',
+                                text: `ID Pesanan: ${data.order_number}`,
+                                confirmButtonColor: '#3E2723'
+                            }).then(() => {
+                                window.location.href = '{{ route("cashier.tables") }}';
+                            });
+                        },
+                        onPending: function(result) {
+                            Swal.fire({
+                                icon: 'info',
+                                title: 'Menunggu Pembayaran',
+                                text: 'Silakan selesaikan pembayaran.',
+                            }).then(() => {
+                                window.location.href = '{{ route("cashier.tables") }}';
+                            });
+                        },
+                        onError: function(result) {
+                            Swal.fire({ icon: 'error', title: 'Gagal', text: 'Pembayaran gagal!' });
+                            btn.disabled = false;
+                            btn.innerHTML = '<span class="material-symbols-outlined">payments</span> Proses Pembayaran';
+                        },
+                        onClose: function() {
+                            // User closed popup
+                            btn.disabled = false;
+                            btn.innerHTML = '<span class="material-symbols-outlined">payments</span> Proses Pembayaran';
+                        }
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Pesanan Berhasil!',
+                        text: `ID Pesanan: ${data.order_number}`,
+                        confirmButtonColor: '#3E2723'
+                    }).then(() => {
+                        window.location.href = orderTypeInput.value === 'dine_in' ? '{{ route("cashier.tables") }}' : window.location.href;
+                    });
+                }
             } else {
                 Swal.fire({ icon: 'error', title: 'Gagal', text: data.error || 'Terjadi kesalahan sistem.' });
                 btn.disabled = false;

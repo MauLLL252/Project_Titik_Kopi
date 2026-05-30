@@ -18,11 +18,19 @@
                     <h1 class="font-h1 text-h1 text-primary">Laporan Kinerja</h1>
                     <p class="font-body-md text-body-md text-on-surface-variant mt-xs">Ringkasan penjualan dan aktivitas kasir hari ini.</p>
                 </div>
-                <!-- Date Filter Pill -->
-                <div class="inline-flex items-center gap-sm bg-surface rounded-full border border-outline-variant/50 px-md py-xs shadow-sm self-start md:self-auto">
-                    <span class="material-symbols-outlined text-on-surface-variant text-[18px]">calendar_today</span>
-                    <span class="font-label-sm text-label-sm text-on-surface">Hari Ini, {{ $today->translatedFormat('d M Y') }}</span>
-                    <span class="material-symbols-outlined text-on-surface-variant text-[20px] cursor-pointer hover:text-primary transition-colors">expand_more</span>
+                <div class="flex items-center gap-md self-start md:self-auto">
+                    <!-- Date Filter Pill -->
+                    <div class="inline-flex items-center gap-sm bg-surface rounded-full border border-outline-variant/50 px-md py-xs shadow-sm">
+                        <span class="material-symbols-outlined text-on-surface-variant text-[18px]">calendar_today</span>
+                        <span class="font-label-sm text-label-sm text-on-surface">Hari Ini, {{ $today->translatedFormat('d M Y') }}</span>
+                        <span class="material-symbols-outlined text-on-surface-variant text-[20px] cursor-pointer hover:text-primary transition-colors">expand_more</span>
+                    </div>
+
+                    <!-- Export Excel -->
+                    <a href="{{ route('cashier.reports.export') }}" class="inline-flex items-center gap-sm bg-[#16A34A] text-white hover:bg-green-700 transition-colors rounded-full px-md py-xs shadow-sm font-label-sm font-semibold">
+                        <span class="material-symbols-outlined text-[18px]">download</span>
+                        Export Excel
+                    </a>
                 </div>
             </header>
 

@@ -118,12 +118,19 @@
                         </div>
                     @endforeach
 
-                    <!-- Add Note Button -->
+                    <!-- Add Note Section -->
                     <div class="mt-6 pt-2">
-                        <button class="flex items-center gap-2 text-green-700 font-medium text-sm hover:text-green-800 transition-colors">
+                        <button onclick="toggleNotes()" class="flex items-center gap-2 text-green-700 font-medium text-sm hover:text-green-800 transition-colors">
                             <span class="material-symbols-outlined text-[18px]">edit_note</span>
-                            Tambah Catatan Pesanan
+                            <span id="notes-toggle-text">{{ session('order_notes') ? 'Ubah Catatan Pesanan' : 'Tambah Catatan Pesanan' }}</span>
                         </button>
+                        <div id="notes-section" class="{{ session('order_notes') ? '' : 'hidden' }} mt-3">
+                            <textarea id="order-notes" class="w-full bg-white border border-stone-200 rounded-xl p-4 text-sm focus:ring-2 focus:ring-green-300 focus:border-green-400 outline-none transition-all resize-none h-24" placeholder="Misal: Tolong gulanya sedikit aja, tanpa es, dll...">{{ session('order_notes', '') }}</textarea>
+                            <button onclick="saveNotes()" class="mt-2 bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[16px]">check</span>
+                                Simpan Catatan
+                            </button>
+                        </div>
                     </div>
 
                 @else
@@ -298,6 +305,48 @@
         const proceedToPayment = () => {
             if(document.getElementById('btn-pay').disabled) return;
             window.location.href = '/checkout';
+        };
+
+        const toggleNotes = () => {
+            const section = document.getElementById('notes-section');
+            section.classList.toggle('hidden');
+            if (!section.classList.contains('hidden')) {
+                document.getElementById('order-notes').focus();
+            }
+        };
+
+        const saveNotes = async () => {
+            const notes = document.getElementById('order-notes').value.trim();
+            try {
+                const response = await fetch('/api/cart/update', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ action: 'save_notes', notes: notes })
+                });
+                if (response.ok) {
+                    const toggleText = document.getElementById('notes-toggle-text');
+                    if (notes) {
+                        toggleText.textContent = 'Ubah Catatan Pesanan';
+                        // Show brief confirmation
+                        const btn = document.querySelector('#notes-section button');
+                        const originalText = btn.innerHTML;
+                        btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">check_circle</span> Tersimpan!';
+                        btn.classList.add('bg-green-700');
+                        setTimeout(() => {
+                            btn.innerHTML = originalText;
+                            btn.classList.remove('bg-green-700');
+                        }, 1500);
+                    } else {
+                        toggleText.textContent = 'Tambah Catatan Pesanan';
+                    }
+                }
+            } catch(e) {
+                console.error(e);
+                alert('Gagal menyimpan catatan.');
+            }
         };
     </script>
     @endpush

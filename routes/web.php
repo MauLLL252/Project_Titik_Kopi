@@ -100,6 +100,7 @@ Route::middleware('auth')->prefix('cashier')->group(function () {
     })->name('cashier.menus.edit');
 
     Route::get('/reports', [ReportController::class, 'index'])->name('cashier.reports.index');
+    Route::get('/reports/export', [ReportController::class, 'export'])->name('cashier.reports.export');
     
     Route::get('/settings', [SettingController::class, 'index'])->name('cashier.settings');
     Route::put('/settings', [SettingController::class, 'update'])->name('cashier.settings.update');

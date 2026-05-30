@@ -142,15 +142,12 @@
                     </div>
                 </div>
 
-                <div class="mb-6">
-                    <label class="block text-sm font-bold text-primary/80 mb-2">Catatan Tambahan (Opsional)</label>
-                    <textarea id="notes" class="w-full bg-white border border-stone-200 rounded-xl p-4 text-sm focus:ring-2 focus:ring-secondary focus:border-secondary outline-none transition-all resize-none h-24" placeholder="Misal: Tolong bersihkan dulu..."></textarea>
-                </div>
+
 
                 <form id="table-form" action="/pilih-meja" method="POST">
                     @csrf
                     <input type="hidden" name="table_id" id="selected_table_id">
-                    <input type="hidden" name="notes" id="selected_notes">
+
                     <button type="button" id="btn-confirm" class="w-full bg-[#3e2723] text-white py-4 rounded-2xl font-bold text-lg hover:bg-primary/90 hover:shadow-xl transition-all flex justify-center items-center gap-2 opacity-50 cursor-not-allowed" disabled>
                         Konfirmasi Meja
                         <span class="material-symbols-outlined">arrow_forward</span>
@@ -167,8 +164,7 @@
             const summaryTable = document.getElementById('summary-table');
             const summaryCapacity = document.getElementById('summary-capacity');
             const inputTableId = document.getElementById('selected_table_id');
-            const inputNotes = document.getElementById('selected_notes');
-            const textareaNotes = document.getElementById('notes');
+
             const btnConfirm = document.getElementById('btn-confirm');
             
             let selectedId = null;
@@ -236,7 +232,7 @@
             btnConfirm.addEventListener('click', () => {
                 if(!selectedId) return;
                 
-                inputNotes.value = textareaNotes.value;
+
                 
                 // Show loading state
                 btnConfirm.innerHTML = `<span class="material-symbols-outlined animate-spin">progress_activity</span> Memproses...`;

@@ -89,9 +89,9 @@
                             </div>
 
                             <div class="mt-6">
-                                <button class="w-full bg-[#16A34A] text-white py-3 rounded-xl font-bold hover:bg-green-700 transition-colors shadow-sm">
+                                <a href="{{ route('cashier.pos', ['table_id' => $table->id]) }}" class="block text-center w-full bg-[#16A34A] text-white py-3 rounded-xl font-bold hover:bg-green-700 transition-colors shadow-sm">
                                     Pesan
-                                </button>
+                                </a>
                             </div>
                         </div>
                     @else

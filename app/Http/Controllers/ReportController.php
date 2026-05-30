@@ -98,4 +98,11 @@ class ReportController extends Controller
             'today'
         ));
     }
+
+    public function export(Request $request)
+    {
+        $date = $request->query('date', Carbon::today()->toDateString());
+        $filename = 'Laporan_Penjualan_' . $date . '.xlsx';
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\DailyReportExport($date), $filename);
+    }
 }

@@ -28,9 +28,6 @@
                 <p class="font-body-md text-body-md text-on-surface-variant mt-xs">Kelola semua transaksi harian Warkop Titik Kopi.</p>
             </div>
             <div class="flex items-center gap-md">
-                <button class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors ambient-shadow-sm">
-                    <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
-                </button>
                 <div class="hidden lg:flex flex-col text-right">
                     <span class="font-label-sm text-label-sm text-on-surface" id="headerDate">--</span>
                     <span class="font-caption text-caption text-on-surface-variant" id="headerTime">--</span>

@@ -176,6 +176,7 @@
                     <div class="flex flex-col gap-xs font-body-md text-body-md text-on-surface border-t border-b border-surface-dim py-sm ${type !== 'menunggu' ? 'opacity-70' : ''}">
                         ${itemsHtml}
                     </div>
+                    ${order.notes ? `<div class="bg-secondary-container/20 border border-secondary-container/40 rounded-md px-sm py-xs mt-xs"><span class="font-caption text-caption text-on-surface-variant flex items-start gap-1"><span class="material-symbols-outlined text-[14px] mt-0.5 shrink-0">sticky_note_2</span> <span class="italic">${order.notes}</span></span></div>` : ''}
                 `;
 
                 if(type === 'menunggu') {

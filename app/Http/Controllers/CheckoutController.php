@@ -70,9 +70,10 @@ class CheckoutController extends Controller
                 'total_amount' => $total,
                 'payment_method' => $paymentMethod,
                 'payment_status' => $paymentMethod === 'cash' ? 'unpaid' : 'pending',
-                'status' => 'menunggu', // menunggu pembayaran atau kasir
+                'status' => 'menunggu',
                 'order_type' => 'dine_in',
                 'shift_id' => 1,
+                'notes' => $request->session()->get('order_notes', null),
             ]);
 
             foreach ($cart as $item) {
@@ -95,7 +96,7 @@ class CheckoutController extends Controller
             $request->session()->forget(['cart']);
 
             if ($paymentMethod === 'cash') {
-                $request->session()->forget(['table_id', 'table_name', 'notes']);
+                $request->session()->forget(['table_id', 'table_name', 'order_notes']);
                 return response()->json(['redirect' => '/pembayaran/sukses?order=' . $order->order_number]);
             }
 
@@ -103,20 +104,13 @@ class CheckoutController extends Controller
             $params = [
                 'transaction_details' => [
                     'order_id' => $order->order_number,
-                    'gross_amount' => $total,
+                    'gross_amount' => (int) $total,
                 ],
                 'customer_details' => [
                     'first_name' => 'Pelanggan',
                     'last_name' => str_replace('Meja ', '', $tableName),
                 ]
             ];
-
-            // Specific VA mapping if provided
-            if ($paymentMethod === 'va' && $bank) {
-                $params['enabled_payments'] = [$bank . '_va'];
-            } elseif ($paymentMethod === 'qris') {
-                $params['enabled_payments'] = ['gopay', 'qris', 'shopeepay'];
-            }
 
             $snapToken = Snap::getSnapToken($params);
 

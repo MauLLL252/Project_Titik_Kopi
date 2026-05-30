@@ -95,15 +95,10 @@
                 
                 <!-- Kategori Filter -->
                 <div class="flex items-center gap-3 overflow-x-auto no-scrollbar pb-4 mb-6">
-                    <button class="shrink-0 px-6 py-2.5 bg-[#3E2723] text-white rounded-full text-sm font-bold shadow-md">Semua</button>
+                    <button class="cat-filter shrink-0 px-6 py-2.5 bg-[#3E2723] text-white rounded-full text-sm font-bold shadow-md" data-category="all">Semua</button>
                     @foreach($categories as $category)
-                        <button class="shrink-0 px-6 py-2.5 bg-white border border-stone-300 text-primary hover:border-primary rounded-full text-sm font-semibold transition-colors">{{ $category->name }}</button>
+                        <button class="cat-filter shrink-0 px-6 py-2.5 bg-white border border-stone-300 text-primary hover:border-primary rounded-full text-sm font-semibold transition-colors" data-category="{{ $category->id }}">{{ $category->name }}</button>
                     @endforeach
-                    @if($categories->isEmpty())
-                        <button class="shrink-0 px-6 py-2.5 bg-white border border-stone-300 text-primary hover:border-primary rounded-full text-sm font-semibold transition-colors">Kopi Susu</button>
-                        <button class="shrink-0 px-6 py-2.5 bg-white border border-stone-300 text-primary hover:border-primary rounded-full text-sm font-semibold transition-colors">Non-Kopi</button>
-                        <button class="shrink-0 px-6 py-2.5 bg-white border border-stone-300 text-primary hover:border-primary rounded-full text-sm font-semibold transition-colors">Cemilan</button>
-                    @endif
                 </div>
 
                 <!-- Grid Menu -->
@@ -119,7 +114,7 @@
                     @endphp
 
                     @foreach($displayMenus as $menu)
-                        <div class="bg-white rounded-[1.5rem] border border-stone-200 overflow-hidden flex flex-col hover:shadow-xl transition-all group">
+                        <div class="menu-card bg-white rounded-[1.5rem] border border-stone-200 overflow-hidden flex flex-col hover:shadow-xl transition-all group" data-category="{{ $menu->category_id ?? '' }}">
                             <div class="relative aspect-square w-full bg-stone-100 overflow-hidden">
                                 @php
                                     $imgSrc = str_starts_with($menu->image_path, 'http') ? $menu->image_path : asset('storage/' . $menu->image_path);
@@ -167,8 +162,8 @@
             </div>
 
             <!-- Right: Sidebar Keranjang (30%) - Desktop Only -->
-            <div class="hidden lg:block w-[35%] xl:w-[30%] sticky top-28 bg-white rounded-[2rem] border border-stone-200 shadow-sm p-6 flex flex-col max-h-[calc(100vh-140px)]">
-                <div class="flex items-center justify-between mb-6 pb-4 border-b border-stone-100">
+            <div class="hidden lg:flex w-[35%] xl:w-[30%] sticky top-28 bg-white rounded-[2rem] border border-stone-200 shadow-sm p-6 flex-col max-h-[calc(100vh-140px)]">
+                <div class="flex items-center justify-between mb-4 pb-4 border-b border-stone-100 shrink-0">
                     <h2 class="text-xl font-bold flex items-center gap-2">
                         <span class="material-symbols-outlined">receipt_long</span>
                         Pesanan Saya
@@ -178,8 +173,8 @@
                     </span>
                 </div>
 
-                <!-- Cart Items Container -->
-                <div id="cart-container" class="flex-1 overflow-y-auto no-scrollbar space-y-4 mb-6">
+                <!-- Cart Items Container (scrollable) -->
+                <div id="cart-container" class="flex-1 overflow-y-auto no-scrollbar space-y-4 min-h-0">
                     <!-- Empty State -->
                     <div id="cart-empty" class="h-full flex flex-col items-center justify-center text-center opacity-50 py-10">
                         <span class="material-symbols-outlined text-5xl mb-2">shopping_bag</span>
@@ -189,8 +184,8 @@
                     <!-- Items will be injected here via JS -->
                 </div>
 
-                <!-- Summary -->
-                <div class="border-t border-stone-100 pt-4 space-y-2 mb-6">
+                <!-- Summary (pinned at bottom) -->
+                <div class="border-t border-stone-100 pt-4 space-y-2 mb-4 mt-4 shrink-0">
                     <div class="flex justify-between text-sm text-primary/60">
                         <span>Subtotal</span>
                         <span id="summary-subtotal">Rp 0</span>
@@ -205,7 +200,7 @@
                     </div>
                 </div>
 
-                <button onclick="checkout()" id="btn-checkout" class="w-full bg-[#3E2723] text-white py-4 rounded-xl font-bold hover:bg-primary/90 transition-all flex justify-between items-center px-6 opacity-50 cursor-not-allowed" disabled>
+                <button onclick="checkout()" id="btn-checkout" class="w-full bg-[#3E2723] text-white py-4 rounded-xl font-bold hover:bg-primary/90 transition-all flex justify-between items-center px-6 opacity-50 cursor-not-allowed shrink-0" disabled>
                     <span>Lanjut ke Keranjang</span>
                     <span class="material-symbols-outlined">arrow_forward</span>
                 </button>
@@ -455,6 +450,32 @@
             } catch(e) {}
         };
         initCart();
+
+        // --- Category Filter Logic ---
+        const catFilters = document.querySelectorAll('.cat-filter');
+        const menuCards = document.querySelectorAll('.menu-card');
+
+        catFilters.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Update active style
+                catFilters.forEach(b => {
+                    b.classList.remove('bg-[#3E2723]', 'text-white', 'shadow-md');
+                    b.classList.add('bg-white', 'text-primary', 'border', 'border-stone-300');
+                });
+                btn.classList.add('bg-[#3E2723]', 'text-white', 'shadow-md');
+                btn.classList.remove('bg-white', 'text-primary', 'border', 'border-stone-300');
+
+                const cat = btn.dataset.category;
+
+                menuCards.forEach(card => {
+                    if (cat === 'all' || card.dataset.category === cat) {
+                        card.style.display = 'flex';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
     </script>
     @endpush
 

@@ -39,8 +39,16 @@ class CustomerOrderController extends Controller
 
     public function updateCart(Request $request)
     {
-        // action: add, plus, minus, remove
+        // action: add, plus, minus, remove, save_notes
         $action = $request->input('action');
+
+        // Handle notes saving separately
+        if ($action === 'save_notes') {
+            $notes = $request->input('notes', '');
+            $request->session()->put('order_notes', $notes);
+            return response()->json(['success' => true, 'notes' => $notes]);
+        }
+
         $item = $request->input('item');
         $id = $item['id'] ?? null;
         

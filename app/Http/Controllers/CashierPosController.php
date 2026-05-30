@@ -11,25 +11,35 @@ use Illuminate\Support\Facades\DB;
 
 class CashierPosController extends Controller
 {
-    /**
-     * Display POS Terminal for Takeaway
-     */
-    public function pos()
+    public function __construct()
     {
-        // Load categories for filter pills
-        $categories = Category::all();
+        \Midtrans\Config::$serverKey = config('midtrans.server_key');
+        \Midtrans\Config::$isProduction = config('midtrans.is_production');
+        \Midtrans\Config::$isSanitized = config('midtrans.is_sanitized');
+        \Midtrans\Config::$is3ds = config('midtrans.is_3ds');
+    }
 
-        // Load menus that are available and have stock
+    /**
+     * Display POS Terminal
+     */
+    public function pos(Request $request)
+    {
+        $categories = Category::all();
         $menus = Menu::with('category')
             ->where('is_available', true)
             ->where('stock', '>', 0)
             ->get();
 
-        return view('cashier.pos-takeaway', compact('categories', 'menus'));
+        $table = null;
+        if ($request->has('table_id')) {
+            $table = \App\Models\Table::find($request->table_id);
+        }
+
+        return view('cashier.pos-takeaway', compact('categories', 'menus', 'table'));
     }
 
     /**
-     * Store Quick Order / Takeaway Transaction
+     * Store POS Transaction
      */
     public function storePos(Request $request)
     {
@@ -38,11 +48,16 @@ class CashierPosController extends Controller
             'cart' => 'required|array|min:1',
             'cart.*.id' => 'required|exists:menus,id',
             'cart.*.qty' => 'required|integer|min:1',
-            'cart.*.price' => 'required|numeric'
+            'cart.*.price' => 'required|numeric',
+            'order_type' => 'required|in:takeaway,dine_in',
+            'payment_method' => 'required|in:cash,qris,transfer'
         ]);
 
         $customerName = $request->input('customer_name');
         $cart = $request->input('cart');
+        $orderType = $request->input('order_type');
+        $paymentMethod = $request->input('payment_method');
+        $tableId = $request->input('table_id');
 
         $subtotal = 0;
         foreach ($cart as $item) {
@@ -54,28 +69,36 @@ class CashierPosController extends Controller
         DB::beginTransaction();
         try {
             $orderNumber = 'TK-' . date('Ymd') . '-' . str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT);
+            
+            $table = null;
+            $tableNumber = null;
+            if ($orderType === 'dine_in' && $tableId) {
+                $table = \App\Models\Table::find($tableId);
+                if ($table) {
+                    $tableNumber = $table->table_number;
+                    $table->update(['status' => 'occupied']);
+                }
+            }
 
             // Create Order
             $order = Order::create([
                 'order_number' => $orderNumber,
                 'customer_name' => $customerName,
-                'table_number' => null, // Takeaway doesn't have a table
+                'table_id' => $tableId,
+                'table_number' => $tableNumber,
                 'total_amount' => $total,
-                'payment_method' => 'cash', // Assuming cash for direct POS
-                'payment_status' => 'paid',
-                'status' => 'diproses', // Fits the existing enum: ['menunggu', 'diproses', 'selesai', 'diarsipkan']
-                'order_type' => 'takeaway',
-                'shift_id' => 1, // Fallback to shift 1
+                'payment_method' => $paymentMethod === 'cash' ? 'cash' : 'midtrans',
+                'payment_status' => $paymentMethod === 'cash' ? 'paid' : 'pending',
+                'status' => 'menunggu', // All new orders start at menunggu for kitchen
+                'order_type' => $orderType,
+                'shift_id' => 1,
             ]);
 
-            // Create Order Items and decrease stock
             foreach ($cart as $item) {
                 $menu = Menu::lockForUpdate()->find($item['id']);
-                
                 if ($menu->stock < $item['qty']) {
                     throw new \Exception("Stok untuk {$menu->name} tidak mencukupi. Sisa: {$menu->stock}");
                 }
-
                 $menu->decrement('stock', $item['qty']);
 
                 OrderItem::create([
@@ -89,9 +112,27 @@ class CashierPosController extends Controller
 
             DB::commit();
 
+            if ($paymentMethod !== 'cash') {
+                $params = [
+                    'transaction_details' => [
+                        'order_id' => $order->order_number,
+                        'gross_amount' => (int) $total,
+                    ],
+                    'customer_details' => [
+                        'first_name' => $customerName,
+                    ],
+                ];
+                $snapToken = \Midtrans\Snap::getSnapToken($params);
+                return response()->json([
+                    'success' => true,
+                    'snap_token' => $snapToken,
+                    'order_number' => $order->order_number
+                ]);
+            }
+
             return response()->json([
                 'success' => true,
-                'message' => 'Pesanan Takeaway berhasil diproses.',
+                'message' => 'Pesanan berhasil diproses.',
                 'order_number' => $order->order_number
             ]);
 
