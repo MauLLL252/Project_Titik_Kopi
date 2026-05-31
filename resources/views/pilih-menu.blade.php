@@ -60,7 +60,7 @@
             <div class="flex justify-between items-center h-16 md:h-20">
                 <a href="/" class="text-xl md:text-2xl font-bold tracking-tighter flex items-center gap-2">
                     <span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">coffee</span>
-                    Titik Kopi
+                    Warkop Titik Kopi
                 </a>
                 
                 <div class="hidden lg:flex items-center gap-8 text-sm font-semibold text-primary/80">
@@ -71,13 +71,6 @@
                 </div>
 
                 <div class="flex items-center gap-4">
-                    <div class="hidden md:flex relative cursor-pointer text-primary hover:text-secondary transition-colors">
-                        <span class="material-symbols-outlined text-2xl">shopping_cart</span>
-                        <span id="nav-cart-badge" class="absolute -top-1 -right-1 bg-danger text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center opacity-0 transition-opacity">0</span>
-                    </div>
-                    <a href="#" class="hidden md:flex bg-primary text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-primary/90 transition-all shadow-md">
-                        Pesan Sekarang
-                    </a>
                     <button class="lg:hidden text-primary">
                         <span class="material-symbols-outlined text-3xl">menu</span>
                     </button>
@@ -143,21 +136,7 @@
                     @endforeach
                 </div>
                 
-                <!-- Footer area in left section -->
-                <div class="mt-16 pt-8 border-t border-stone-200 flex flex-col md:flex-row justify-between items-center gap-6">
-                    <div class="flex items-center gap-2 text-2xl font-bold">
-                        Titik Kopi
-                    </div>
-                    <div class="flex gap-6 text-sm text-primary/60 font-medium">
-                        <a href="#" class="hover:text-primary">Tentang Kami</a>
-                        <a href="#" class="hover:text-primary">Lokasi</a>
-                        <a href="#" class="hover:text-primary">Kontak</a>
-                        <a href="#" class="hover:text-primary">Bantuan</a>
-                    </div>
-                    <div class="text-xs text-primary/40 text-center">
-                        &copy; 2024 Warkop Titik Kopi. Crafted for Community.
-                    </div>
-                </div>
+                
 
             </div>
 

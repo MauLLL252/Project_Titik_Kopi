@@ -44,6 +44,7 @@ Route::post('/api/checkout/process', [CheckoutController::class, 'process'])->na
 Route::post('/api/midtrans/webhook', [CheckoutController::class, 'webhook'])->name('api.midtrans.webhook');
 
 Route::get('/status', [CustomerOrderController::class, 'status'])->name('status');
+Route::get('/receipt', function() { return view('receipt'); })->name('receipt');
 Route::get('/api/orders/{order_number}/status', [CustomerOrderController::class, 'checkStatus'])->name('api.status.check');
 
 // The old api/checkout was just for direct order creation without midtrans, we can keep it or remove it, but user might still have it in old code. We'll leave it.
@@ -104,4 +105,11 @@ Route::middleware('auth')->prefix('cashier')->group(function () {
     
     Route::get('/settings', [SettingController::class, 'index'])->name('cashier.settings');
     Route::put('/settings', [SettingController::class, 'update'])->name('cashier.settings.update');
+    Route::post('/settings/schedule', [SettingController::class, 'updateSchedule'])->name('cashier.settings.schedule');
+    Route::post('/settings/printers', [SettingController::class, 'storePrinter'])->name('cashier.settings.printers.store');
+    Route::delete('/settings/printers/{id}', [SettingController::class, 'deletePrinter'])->name('cashier.settings.printers.delete');
+    Route::get('/settings/printers/{id}/test', [SettingController::class, 'testPrint'])->name('cashier.settings.printers.test');
+    Route::post('/settings/users', [SettingController::class, 'storeUser'])->name('cashier.settings.users.store');
+    Route::put('/settings/users/{id}', [SettingController::class, 'updateUser'])->name('cashier.settings.users.update');
+    Route::delete('/settings/users/{id}', [SettingController::class, 'deleteUser'])->name('cashier.settings.users.delete');
 });

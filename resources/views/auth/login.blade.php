@@ -187,12 +187,7 @@
     <!-- Footer Component from JSON -->
     <footer class="w-full py-lg px-margin flex flex-col md:flex-row justify-between items-center gap-md border-t border-outline-variant bg-surface-container-lowest">
         <div class="font-caption text-caption text-on-surface-variant">
-            © 2024 Modern Warkop Systems. All rights reserved.
-        </div>
-        <div class="flex gap-md font-caption text-caption">
-            <a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy Policy</a>
-            <a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Terms of Service</a>
-            <a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Support</a>
+            © 2026 Modern Warkop Systems. All rights reserved.
         </div>
     </footer>
 </body>

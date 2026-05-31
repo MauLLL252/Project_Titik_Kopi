@@ -377,6 +377,12 @@
         });
     });
 
+    // --- Print Receipt ---
+    function printReceipt(receiptData) {
+        sessionStorage.setItem('receipt_data', JSON.stringify(receiptData));
+        window.open('/receipt', '_blank', 'width=350,height=600,scrollbars=yes');
+    }
+
     // --- Submission ---
     async function processPayment() {
         if (cart.length === 0) {
@@ -419,6 +425,8 @@
                     // Start Midtrans Snap
                     window.snap.pay(data.snap_token, {
                         onSuccess: function(result) {
+                            // Print receipt after successful payment
+                            if (data.receipt) printReceipt(data.receipt);
                             Swal.fire({
                                 icon: 'success',
                                 title: 'Pembayaran Berhasil!',
@@ -443,20 +451,36 @@
                             btn.innerHTML = '<span class="material-symbols-outlined">payments</span> Proses Pembayaran';
                         },
                         onClose: function() {
-                            // User closed popup
                             btn.disabled = false;
                             btn.innerHTML = '<span class="material-symbols-outlined">payments</span> Proses Pembayaran';
                         }
                     });
                 } else {
-                    Swal.fire({
+                    // Cash payment — show print dialog
+                    const printIt = data.receipt && (data.receipt.auto_print || orderTypeInput.value === 'takeaway');
+
+                    await Swal.fire({
                         icon: 'success',
                         title: 'Pesanan Berhasil!',
-                        text: `ID Pesanan: ${data.order_number}`,
-                        confirmButtonColor: '#3E2723'
-                    }).then(() => {
-                        window.location.href = orderTypeInput.value === 'dine_in' ? '{{ route("cashier.tables") }}' : window.location.href;
+                        html: `<p>ID Pesanan: <strong>${data.order_number}</strong></p>`,
+                        confirmButtonColor: '#3E2723',
+                        confirmButtonText: printIt ? 'Cetak Struk & Selesai' : 'OK',
+                        showDenyButton: !data.receipt?.auto_print && orderTypeInput.value === 'takeaway',
+                        denyButtonText: 'Tanpa Struk',
+                        denyButtonColor: '#9e9e9e',
+                    }).then((result) => {
+                        if (result.isConfirmed && data.receipt) {
+                            printReceipt(data.receipt);
+                        }
+                        setTimeout(() => {
+                            window.location.href = orderTypeInput.value === 'dine_in' ? '{{ route("cashier.tables") }}' : window.location.href;
+                        }, 500);
                     });
+
+                    // If auto-print is enabled, print immediately without asking
+                    if (data.receipt?.auto_print) {
+                        printReceipt(data.receipt);
+                    }
                 }
             } else {
                 Swal.fire({ icon: 'error', title: 'Gagal', text: data.error || 'Terjadi kesalahan sistem.' });

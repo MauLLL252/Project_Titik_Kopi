@@ -112,6 +112,28 @@ class CashierPosController extends Controller
 
             DB::commit();
 
+            // Build receipt data
+            $storeSettings = \App\Models\Setting::whereIn('key', ['store_name', 'store_address', 'store_phone', 'auto_print_takeaway'])->pluck('value', 'key');
+            $receiptData = [
+                'store_name' => $storeSettings['store_name'] ?? 'Warkop Titik Kopi',
+                'store_address' => $storeSettings['store_address'] ?? '',
+                'store_phone' => $storeSettings['store_phone'] ?? '',
+                'order_number' => $order->order_number,
+                'date' => now()->format('d/m/Y H:i'),
+                'cashier' => auth()->user()->name ?? 'Kasir',
+                'customer_name' => $customerName,
+                'order_type' => $orderType,
+                'payment_method' => $paymentMethod,
+                'items' => collect($cart)->map(function($item) {
+                    $menu = Menu::find($item['id']);
+                    return ['name' => $menu->name ?? 'Menu', 'qty' => $item['qty'], 'price' => $item['price']];
+                })->toArray(),
+                'subtotal' => $subtotal,
+                'tax' => $tax,
+                'total' => $total,
+                'auto_print' => ($orderType === 'takeaway' && ($storeSettings['auto_print_takeaway'] ?? '0') === '1'),
+            ];
+
             if ($paymentMethod !== 'cash') {
                 $params = [
                     'transaction_details' => [
@@ -126,14 +148,16 @@ class CashierPosController extends Controller
                 return response()->json([
                     'success' => true,
                     'snap_token' => $snapToken,
-                    'order_number' => $order->order_number
+                    'order_number' => $order->order_number,
+                    'receipt' => $receiptData,
                 ]);
             }
 
             return response()->json([
                 'success' => true,
                 'message' => 'Pesanan berhasil diproses.',
-                'order_number' => $order->order_number
+                'order_number' => $order->order_number,
+                'receipt' => $receiptData,
             ]);
 
         } catch (\Exception $e) {

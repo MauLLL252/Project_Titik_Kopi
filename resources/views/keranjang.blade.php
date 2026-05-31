@@ -54,7 +54,7 @@
             <div class="flex justify-between items-center h-16 md:h-20">
                 <a href="/" class="text-xl md:text-2xl font-bold tracking-tighter flex items-center gap-2">
                     <span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">coffee</span>
-                    Titik Kopi
+                    Warkop Titik Kopi
                 </a>
                 
                 <div class="hidden lg:flex items-center gap-8 text-sm font-semibold text-primary/80">
@@ -65,12 +65,6 @@
                 </div>
 
                 <div class="flex items-center gap-4">
-                    <div class="hidden md:flex relative cursor-pointer text-primary hover:text-secondary transition-colors">
-                        <span class="material-symbols-outlined text-2xl">shopping_cart</span>
-                    </div>
-                    <a href="/pilih-menu" class="hidden md:flex bg-primary text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-primary/90 transition-all shadow-md">
-                        Tambah Menu
-                    </a>
                     <button class="lg:hidden text-primary">
                         <span class="material-symbols-outlined text-3xl">menu</span>
                     </button>
@@ -196,19 +190,7 @@
         </div>
     </main>
 
-    <!-- Footer for large screens -->
-    <footer class="mt-16 pt-8 border-t border-stone-200 max-w-7xl mx-auto px-4 w-full hidden lg:block mb-8">
-        <div class="flex justify-between items-center">
-            <div class="text-xl font-bold">Titik Kopi</div>
-            <div class="flex gap-6 text-sm text-stone-500">
-                <a href="#">Tentang Kami</a>
-                <a href="#">Lokasi</a>
-                <a href="#">Kontak</a>
-                <a href="#">Bantuan</a>
-            </div>
-            <div class="text-xs text-stone-400">&copy; 2024 Warkop Titik Kopi. Crafted for Community.</div>
-        </div>
-    </footer>
+    
 
     @push('scripts')
     <script>

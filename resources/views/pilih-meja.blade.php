@@ -51,9 +51,7 @@
                 </div>
 
                 <div class="flex items-center gap-4">
-                    <a href="#" class="hidden md:flex bg-primary text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-primary/90 transition-all shadow-md items-center gap-2">
-                        Pesan Sekarang
-                    </a>
+                
                     <button class="lg:hidden w-10 h-10 flex items-center justify-center rounded-full bg-stone-100 text-primary">
                         <span class="material-symbols-outlined">menu</span>
                     </button>
