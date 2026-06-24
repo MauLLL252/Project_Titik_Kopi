@@ -32,7 +32,7 @@
         }
     </script>
 </head>
-<body class="bg-background text-primary font-sans antialiased min-h-screen pb-32 lg:pb-0">
+<body class="bg-background text-primary font-sans antialiased min-h-screen pb-72 lg:pb-0">
 
     <!-- Navbar -->
     <nav class="sticky top-0 z-50 bg-[#FCFAF8]/80 backdrop-blur-md border-b border-stone-200 transition-all duration-300">
@@ -62,6 +62,14 @@
 
     <!-- Main Content -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        <!-- Session Error Message -->
+        @if(session('error'))
+            <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-start gap-3">
+                <span class="material-symbols-outlined text-red-500">error</span>
+                <p class="font-medium text-sm mt-0.5">{{ session('error') }}</p>
+            </div>
+        @endif
+
         <!-- Header & Legend -->
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>

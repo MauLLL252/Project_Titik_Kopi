@@ -78,6 +78,33 @@
             }).format(number);
         };
 
+        // Global state
+        let allOrders = {};
+        let previousWaitingCount = -1;
+
+        // Notification Sound Setup (Web Audio API)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        function playNotificationSound() {
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+            const osc = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, audioContext.currentTime); // A5
+            osc.frequency.exponentialRampToValueAtTime(440, audioContext.currentTime + 0.3);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            osc.start();
+            osc.stop(audioContext.currentTime + 0.3);
+        }
+
         // Fetch data
         async function fetchOrders() {
             try {
@@ -85,6 +112,19 @@
                 const json = await response.json();
                 
                 if(json.status === 'success') {
+                    // Check for new waiting orders
+                    const currentWaitingCount = json.data.menunggu.length;
+                    if (previousWaitingCount !== -1 && currentWaitingCount > previousWaitingCount) {
+                        playNotificationSound();
+                    }
+                    previousWaitingCount = currentWaitingCount;
+
+                    // Update allOrders reference
+                    allOrders = {};
+                    [...json.data.menunggu, ...json.data.diproses, ...json.data.selesai].forEach(o => {
+                        allOrders[o.id] = o;
+                    });
+
                     renderKanban(json.data);
                 }
             } catch (error) {
@@ -106,11 +146,55 @@
                 });
                 
                 if(response.ok) {
+                    if (newStatus === 'diproses') {
+                        printReceipt(id);
+                    }
                     fetchOrders(); // Refresh board
                 }
             } catch (error) {
                 console.error("Failed to update status:", error);
             }
+        }
+
+        // Print Receipt
+        function printReceipt(id) {
+            const order = allOrders[id];
+            if (!order) return;
+
+            const tableLabel = order.order_type === 'dine_in' 
+                               ? (order.table ? `Meja ${order.table.table_number}` : (order.table_number ? `Meja ${order.table_number}` : 'Dine-in'))
+                               : 'Takeaway';
+            
+            const subtotal = order.total_amount / 1.1;
+            const tax = order.total_amount - subtotal;
+
+            const storeName = '{!! \App\Models\Setting::where("key", "store_name")->value("value") ?? "Warkop Titik Kopi" !!}';
+            const storeAddress = '{!! \App\Models\Setting::where("key", "store_address")->value("value") ?? "" !!}';
+            const storePhone = '{!! \App\Models\Setting::where("key", "store_phone")->value("value") ?? "" !!}';
+
+            const receiptData = {
+                store_name: storeName,
+                store_address: storeAddress,
+                store_phone: storePhone,
+                order_number: order.order_number,
+                date: new Date().toLocaleString('id-ID'),
+                cashier: 'Kasir',
+                customer_name: order.customer_name || tableLabel,
+                order_type: order.order_type,
+                payment_method: order.payment_method || 'cash',
+                items: (order.items || []).map(i => ({
+                    name: (i.menu ? i.menu.name : 'Item') + (i.notes ? `\n(Catatan: ${i.notes})` : ''),
+                    qty: i.quantity,
+                    price: i.price
+                })),
+                subtotal: Math.round(subtotal),
+                tax: Math.round(tax),
+                total: order.total_amount,
+                auto_print: true
+            };
+
+            sessionStorage.setItem('receipt_data', JSON.stringify(receiptData));
+            window.open('/receipt', '_blank', 'width=400,height=600');
         }
 
         // Dummy Open Shift

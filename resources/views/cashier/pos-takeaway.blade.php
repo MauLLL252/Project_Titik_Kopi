@@ -168,7 +168,7 @@
                     <button type="button" onclick="selectPayment('qris')" id="pm-qris"
                         class="pm-card group relative flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 border-stone-200 bg-white text-stone-500 hover:border-stone-300 transition-all">
                         <span class="material-symbols-outlined text-xl">qr_code_scanner</span>
-                        <span class="text-xs font-bold">QRIS</span>
+                        <span class="text-xs font-bold">Non-Tunai</span>
                         <div class="absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full border-2 border-stone-300 flex items-center justify-center">
                         </div>
                     </button>
@@ -451,8 +451,25 @@
                             btn.innerHTML = '<span class="material-symbols-outlined">payments</span> Proses Pembayaran';
                         },
                         onClose: function() {
-                            btn.disabled = false;
-                            btn.innerHTML = '<span class="material-symbols-outlined">payments</span> Proses Pembayaran';
+                            fetch('/api/checkout/cancel', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                },
+                                body: JSON.stringify({ order_number: data.order_number })
+                            }).then(() => {
+                                if (orderTypeInput.value === 'takeaway') {
+                                    Swal.fire({ icon: 'warning', title: 'Dibatalkan', text: 'Anda menutup popup. Pesanan dibatalkan.' });
+                                    btn.disabled = false;
+                                    btn.innerHTML = '<span class="material-symbols-outlined">payments</span> Proses Pembayaran';
+                                } else {
+                                    Swal.fire({ icon: 'warning', title: 'Dibatalkan', text: 'Anda menutup popup. Pesanan dibatalkan dan meja dikosongkan.' });
+                                    btn.disabled = false;
+                                    btn.innerHTML = '<span class="material-symbols-outlined">payments</span> Proses Pembayaran';
+                                    setTimeout(() => window.location.href = '{{ route("cashier.tables") }}', 1500);
+                                }
+                            });
                         }
                     });
                 } else {

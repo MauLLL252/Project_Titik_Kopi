@@ -316,12 +316,18 @@
                         window.snap.pay(data.snap_token, {
                             onSuccess: function(result){
                                 // Clear local session and redirect
-                                fetch('/api/cart/update', {
+                                fetch('/api/checkout/success', {
                                     method: 'POST',
                                     headers: {'Content-Type':'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}'},
-                                    body: JSON.stringify({action: 'clear'})
+                                    body: JSON.stringify({order_number: data.order_number})
                                 }).then(() => {
-                                    window.location.href = '/pembayaran/sukses?order=' + data.order_number;
+                                    fetch('/api/cart/update', {
+                                        method: 'POST',
+                                        headers: {'Content-Type':'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}'},
+                                        body: JSON.stringify({action: 'clear'})
+                                    }).then(() => {
+                                        window.location.href = '/pembayaran/sukses?order=' + data.order_number;
+                                    });
                                 });
                             },
                             onPending: function(result){
@@ -339,8 +345,15 @@
                                 setBtnLoading(false);
                             },
                             onClose: function(){
-                                alert('Anda menutup popup tanpa menyelesaikan pembayaran.');
-                                setBtnLoading(false);
+                                fetch('/api/checkout/cancel', {
+                                    method: 'POST',
+                                    headers: {'Content-Type':'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}'},
+                                    body: JSON.stringify({order_number: data.order_number})
+                                }).then(() => {
+                                    alert('Anda menutup popup tanpa menyelesaikan pembayaran. Pesanan dibatalkan dan meja telah dikosongkan.');
+                                    setBtnLoading(false);
+                                    window.location.reload();
+                                });
                             }
                         });
                     }

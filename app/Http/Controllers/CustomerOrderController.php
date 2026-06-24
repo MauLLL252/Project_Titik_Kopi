@@ -19,7 +19,11 @@ class CustomerOrderController extends Controller
             return redirect('/pilih-meja')->with('error', 'Silakan pilih meja terlebih dahulu.');
         }
 
-        $menus = Menu::with('category')->where('is_available', true)->get();
+        $menus = Menu::with('category')
+            ->where('is_available', true)
+            ->orderByRaw('stock > 0 DESC')
+            ->orderBy('name', 'asc')
+            ->get();
         $categories = Category::all();
 
         return view('pilih-menu', compact('menus', 'categories'));

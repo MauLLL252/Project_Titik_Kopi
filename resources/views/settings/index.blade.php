@@ -185,33 +185,6 @@
                                 Ubah Jadwal
                             </button>
                         </section>
-
-                        <!-- Manajemen Pengguna -->
-                        <section class="bg-surface border border-outline-variant/30 rounded-xl p-md md:p-lg shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                            <h2 class="font-h3 text-h3 text-on-surface mb-md flex items-center gap-sm border-b border-outline-variant/20 pb-sm">
-                                <span class="material-symbols-outlined text-primary">group</span>
-                                Pengguna
-                            </h2>
-                            <div class="space-y-md">
-                                @foreach($users as $user)
-                                <div class="flex items-center gap-md">
-                                    <div class="w-10 h-10 rounded-full {{ $user->role === 'admin' ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container-high text-on-surface' }} flex items-center justify-center font-bold text-label-sm">
-                                        {{ strtoupper(substr($user->name, 0, 2)) }}
-                                    </div>
-                                    <div class="flex-1">
-                                        <div class="font-label-sm text-label-sm text-on-surface">{{ $user->name }}</div>
-                                        <div class="font-caption text-caption text-on-surface-variant">{{ $user->role === 'admin' ? 'Manager' : 'Staff' }} &bull; {{ $user->email }}</div>
-                                    </div>
-                                    <button type="button" onclick="openEditUser({{ $user->id }}, '{{ addslashes($user->name) }}', '{{ $user->email }}', '{{ $user->role }}')" class="text-on-surface-variant hover:text-primary transition-colors">
-                                        <span class="material-symbols-outlined text-[20px]">edit</span>
-                                    </button>
-                                </div>
-                                @endforeach
-                            </div>
-                            <button type="button" onclick="document.getElementById('modal-user-add').classList.remove('hidden')" class="w-full mt-md py-sm border-2 border-dashed border-outline-variant text-on-surface-variant rounded-lg font-button text-button flex justify-center items-center gap-xs hover:bg-surface-container hover:text-primary hover:border-primary/50 transition-all">
-                                <span class="material-symbols-outlined text-[18px]">add</span> Tambah Akses
-                            </button>
-                        </section>
                     </div>
                 </div>
 

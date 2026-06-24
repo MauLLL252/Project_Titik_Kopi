@@ -70,7 +70,7 @@ class CheckoutController extends Controller
                 'total_amount' => $total,
                 'payment_method' => $paymentMethod,
                 'payment_status' => $paymentMethod === 'cash' ? 'unpaid' : 'pending',
-                'status' => 'menunggu',
+                'status' => $paymentMethod === 'cash' ? 'menunggu' : 'pending_payment',
                 'order_type' => 'dine_in',
                 'shift_id' => 1,
                 'notes' => $request->session()->get('order_notes', null),
@@ -125,6 +125,49 @@ class CheckoutController extends Controller
         }
     }
 
+    public function cancel(Request $request)
+    {
+        $orderNumber = $request->input('order_number');
+        if (!$orderNumber) {
+            return response()->json(['error' => 'No order number provided'], 400);
+        }
+
+        $order = Order::where('order_number', $orderNumber)->first();
+        if ($order && $order->payment_status === 'pending') {
+            $order->status = 'dibatalkan';
+            $order->payment_status = 'failed';
+            $order->save();
+
+            if ($order->table_id) {
+                $table = Table::find($order->table_id);
+                if ($table) {
+                    $table->update(['status' => 'available']);
+                }
+            }
+            return response()->json(['success' => true]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'Order cannot be canceled']);
+    }
+
+    public function successCallback(Request $request)
+    {
+        $orderNumber = $request->input('order_number');
+        if (!$orderNumber) {
+            return response()->json(['error' => 'No order number provided'], 400);
+        }
+
+        $order = Order::where('order_number', $orderNumber)->first();
+        if ($order && $order->payment_status === 'pending') {
+            $order->status = 'menunggu';
+            $order->payment_status = 'paid';
+            $order->save();
+            return response()->json(['success' => true]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'Status cannot be updated']);
+    }
+
     public function webhook(Request $request)
     {
         try {
@@ -150,20 +193,35 @@ class CheckoutController extends Controller
                     $order->payment_status = 'challenge';
                 } else {
                     $order->payment_status = 'paid';
-                    $order->status = 'diproses';
+                    $order->status = 'menunggu';
                 }
             }
         } else if ($transaction == 'settlement') {
             $order->payment_status = 'paid';
-            $order->status = 'diproses';
+            $order->status = 'menunggu';
         } else if ($transaction == 'pending') {
             $order->payment_status = 'pending';
         } else if ($transaction == 'deny') {
             $order->payment_status = 'failed';
+            $order->status = 'dibatalkan';
+            if ($order->table_id) {
+                $table = \App\Models\Table::find($order->table_id);
+                if ($table) $table->update(['status' => 'available']);
+            }
         } else if ($transaction == 'expire') {
             $order->payment_status = 'expired';
+            $order->status = 'dibatalkan';
+            if ($order->table_id) {
+                $table = \App\Models\Table::find($order->table_id);
+                if ($table) $table->update(['status' => 'available']);
+            }
         } else if ($transaction == 'cancel') {
             $order->payment_status = 'failed';
+            $order->status = 'dibatalkan';
+            if ($order->table_id) {
+                $table = \App\Models\Table::find($order->table_id);
+                if ($table) $table->update(['status' => 'available']);
+            }
         }
 
         $order->save();

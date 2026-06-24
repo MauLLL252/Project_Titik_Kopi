@@ -96,16 +96,15 @@
         }
     </style>
 </head>
-<body class="bg-background text-primary font-sans antialiased dot-pattern">
+<body class="bg-background text-primary font-sans antialiased dot-pattern overflow-x-hidden">
 
     <!-- Spotlight Glow Follower -->
     <div id="spotlight-glow" class="fixed top-0 left-0 w-96 h-96 rounded-full bg-[#D4A373] blur-[100px] opacity-30 pointer-events-none z-0 will-change-transform"></div>
 
-    <!-- Sticky Navbar -->
-    <nav class="fixed w-full z-50 top-4 px-4 transition-all duration-300">
-        <div class="glass max-w-5xl mx-auto px-6 py-4 rounded-full flex justify-between items-center shadow-[0_4px_30px_rgba(0,0,0,0.05)]">
-            <a href="#" class="text-xl font-bold tracking-tighter flex items-center gap-2">
-                <span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">coffee</span>
+    <nav class="fixed w-full z-50 top-4 px-2 md:px-4 transition-all duration-300">
+        <div class="glass max-w-5xl mx-auto px-4 md:px-6 py-3 md:py-4 rounded-full flex justify-between items-center shadow-[0_4px_30px_rgba(0,0,0,0.05)]">
+            <a href="#" class="text-lg md:text-xl font-bold tracking-tighter flex items-center gap-1 md:gap-2">
+                <span class="material-symbols-outlined text-secondary text-[20px] md:text-[24px]" style="font-variation-settings: 'FILL' 1;">coffee</span>
                 Titik Kopi.
             </a>
             <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-primary/80" id="nav-links">
@@ -115,8 +114,8 @@
                 <a href="#galeri" class="nav-item hover:text-secondary transition-colors relative pb-1">Galeri</a>
                 <a href="#filosofi" class="nav-item hover:text-secondary transition-colors relative pb-1">Tentang Kami</a>
             </div>
-            <a href="/pilih-meja" class="bg-primary text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-primary/90 hover:scale-105 active:scale-95 transition-all shadow-lg flex items-center gap-2">
-                Pesan Sekarang
+            <a href="/pilih-meja" class="bg-primary text-white px-4 md:px-6 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-bold hover:bg-primary/90 hover:scale-105 active:scale-95 transition-all shadow-lg flex items-center gap-2">
+                Pesan <span class="hidden md:inline">Sekarang</span>
             </a>
         </div>
     </nav>
@@ -131,11 +130,11 @@
                 <div class="absolute -top-24 -right-24 w-48 h-48 bg-secondary/30 rounded-full blur-3xl group-hover:bg-secondary/40 transition-colors duration-700"></div>
                 <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-primary/20 rounded-full blur-3xl group-hover:bg-primary/30 transition-colors duration-700"></div>
                 
-                <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 tracking-tight leading-[1.1] relative z-10 text-primary">
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold mb-4 md:mb-6 tracking-tight leading-[1.1] relative z-10 text-primary">
                     Menyeduh Cerita <br>
                     <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">dalam Setiap Cangkir</span>
                 </h1>
-                <p class="text-base md:text-lg text-primary/70 mb-10 max-w-xl mx-auto leading-relaxed relative z-10 font-medium">
+                <p class="text-sm md:text-lg text-primary/70 mb-8 md:mb-10 max-w-xl mx-auto leading-relaxed relative z-10 font-medium">
                     Selamat datang di ruang hangat yang menenangkan. Nikmati secangkir kopi artisanal kami, diseduh perlahan untuk menemani hari dan ceritamu.
                 </p>
                 <a href="#menu" class="inline-flex items-center gap-2 bg-primary text-white px-8 py-4 rounded-full font-bold hover:bg-primary/90 hover:-translate-y-1 transition-all shadow-xl relative z-10 group">
@@ -189,8 +188,11 @@
                     <h3 class="font-bold text-lg mb-1">{{ $menu->name }}</h3>
                     <p class="text-sm text-primary/60 line-clamp-2 mb-4 flex-grow">{{ $menu->description ?? 'Nikmati kelezatan rasa autentik dari Warkop Titik Kopi.' }}</p>
                     <div class="flex justify-between items-center mt-auto pt-4 border-t border-primary/10">
-                        <span class="font-bold text-lg">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
-                        <button class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-secondary transition-colors shadow-md group-hover:scale-110" aria-label="Add to cart">
+                        <div class="flex flex-col">
+                            <span class="font-bold text-lg leading-none">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
+                            <span class="text-[11px] text-primary/60 font-medium mt-1">Stok: {{ $menu->stock ?? 'Tersedia' }}</span>
+                        </div>
+                        <button class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-secondary transition-colors shadow-md group-hover:scale-110 shrink-0" onclick="window.location.href='/pilih-meja'" aria-label="Add to cart">
                             <span class="material-symbols-outlined text-[20px]">add</span>
                         </button>
                     </div>
@@ -330,53 +332,53 @@
             <h2 class="text-3xl md:text-4xl font-bold font-serif italic text-primary">Filosofi Kopi Kami</h2>
         </div>
 
-        <div class="relative w-full max-w-4xl mx-auto h-[450px] md:h-[550px]">
+        <div class="flex flex-col gap-4 md:block md:relative w-full max-w-4xl mx-auto md:h-[550px] mb-16 md:mb-0">
             <!-- Pill 1: Seduhan Asli, Cerita Abadi -->
-            <div class="absolute top-[0%] left-[0%] md:left-[10%] bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full px-4 py-2 md:px-5 md:py-3 flex items-center gap-3 md:gap-4 hover:scale-105 transition-transform z-10" data-aos="fade-right" data-aos-delay="100">
+            <div class="relative md:absolute md:top-[0%] md:left-[10%] bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full px-4 py-3 md:px-5 md:py-3 flex items-center gap-3 md:gap-4 md:hover:scale-105 transition-transform z-10 w-fit mx-auto" data-aos="fade-up" data-aos-delay="100">
                 <div class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-[#E07A5F] text-white flex items-center justify-center shrink-0 shadow-inner">
                     <span class="material-symbols-outlined text-[16px] md:text-[18px]">local_cafe</span>
                 </div>
-                <span class="font-medium text-xs md:text-base italic text-primary/80 font-serif">Seduhan Asli, Cerita Abadi</span>
+                <span class="font-medium text-sm md:text-base italic text-primary/80 font-serif whitespace-nowrap">Seduhan Asli, Cerita Abadi</span>
             </div>
 
             <!-- Pill 2: Harmoni Rasa, Damai di Hati -->
-            <div class="absolute top-[16%] right-[0%] md:right-[10%] bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full px-4 py-2 md:px-5 md:py-3 flex items-center gap-3 md:gap-4 hover:scale-105 transition-transform z-10" data-aos="fade-left" data-aos-delay="200">
+            <div class="relative md:absolute md:top-[16%] md:right-[10%] bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full px-4 py-3 md:px-5 md:py-3 flex items-center gap-3 md:gap-4 md:hover:scale-105 transition-transform z-10 w-fit mx-auto" data-aos="fade-up" data-aos-delay="200">
                 <div class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-[#5D8BF4] text-white flex items-center justify-center shrink-0 shadow-inner">
                     <span class="material-symbols-outlined text-[16px] md:text-[18px]">favorite</span>
                 </div>
-                <span class="font-medium text-xs md:text-base italic text-primary/80 font-serif">Harmoni Rasa, Damai di Hati</span>
+                <span class="font-medium text-sm md:text-base italic text-primary/80 font-serif whitespace-nowrap">Harmoni Rasa, Damai di Hati</span>
             </div>
 
             <!-- Pill 3: Kopi Hitam, Inspirasi Jernih -->
-            <div class="absolute top-[33%] left-[5%] md:left-[5%] bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full px-4 py-2 md:px-5 md:py-3 flex items-center gap-3 md:gap-4 hover:scale-105 transition-transform z-10" data-aos="fade-right" data-aos-delay="300">
+            <div class="relative md:absolute md:top-[33%] md:left-[5%] bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full px-4 py-3 md:px-5 md:py-3 flex items-center gap-3 md:gap-4 md:hover:scale-105 transition-transform z-10 w-fit mx-auto" data-aos="fade-up" data-aos-delay="300">
                 <div class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-[#2B2D42] text-white flex items-center justify-center shrink-0 shadow-inner">
                     <span class="material-symbols-outlined text-[16px] md:text-[18px]">lightbulb</span>
                 </div>
-                <span class="font-medium text-xs md:text-base italic text-primary/80 font-serif">Kopi Hitam, Inspirasi Jernih</span>
+                <span class="font-medium text-sm md:text-base italic text-primary/80 font-serif whitespace-nowrap">Kopi Hitam, Inspirasi Jernih</span>
             </div>
 
             <!-- Pill 4: Sentuhan Susu, Manisnya Koneksi -->
-            <div class="absolute top-[50%] right-[5%] md:right-[5%] bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full px-4 py-2 md:px-5 md:py-3 flex items-center gap-3 md:gap-4 hover:scale-105 transition-transform z-10" data-aos="fade-left" data-aos-delay="400">
+            <div class="relative md:absolute md:top-[50%] md:right-[5%] bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full px-4 py-3 md:px-5 md:py-3 flex items-center gap-3 md:gap-4 md:hover:scale-105 transition-transform z-10 w-fit mx-auto" data-aos="fade-up" data-aos-delay="400">
                 <div class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-[#F4D35E] text-white flex items-center justify-center shrink-0 shadow-inner">
                     <span class="material-symbols-outlined text-[16px] md:text-[18px]">link</span>
                 </div>
-                <span class="font-medium text-xs md:text-base italic text-primary/80 font-serif">Sentuhan Susu, Manisnya Koneksi</span>
+                <span class="font-medium text-sm md:text-base italic text-primary/80 font-serif whitespace-nowrap">Sentuhan Susu, Manisnya Koneksi</span>
             </div>
 
             <!-- Pill 5: Koneksi dalam Komunitas -->
-            <div class="absolute top-[66%] left-[0%] md:left-[15%] bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full px-4 py-2 md:px-5 md:py-3 flex items-center gap-3 md:gap-4 hover:scale-105 transition-transform z-10" data-aos="fade-right" data-aos-delay="500">
+            <div class="relative md:absolute md:top-[66%] md:left-[15%] bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full px-4 py-3 md:px-5 md:py-3 flex items-center gap-3 md:gap-4 md:hover:scale-105 transition-transform z-10 w-fit mx-auto" data-aos="fade-up" data-aos-delay="500">
                 <div class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-[#D25492] text-white flex items-center justify-center shrink-0 shadow-inner">
                     <span class="material-symbols-outlined text-[16px] md:text-[18px]">groups</span>
                 </div>
-                <span class="font-medium text-xs md:text-base italic text-primary/80 font-serif">Koneksi dalam Komunitas</span>
+                <span class="font-medium text-sm md:text-base italic text-primary/80 font-serif whitespace-nowrap">Koneksi dalam Komunitas</span>
             </div>
 
             <!-- Pill 6: Aroma Kopi, Solusi Hari -->
-            <div class="absolute top-[83%] right-[0%] md:right-[20%] bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full px-4 py-2 md:px-5 md:py-3 flex items-center gap-3 md:gap-4 hover:scale-105 transition-transform z-10" data-aos="fade-left" data-aos-delay="600">
+            <div class="relative md:absolute md:top-[83%] md:right-[20%] bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full px-4 py-3 md:px-5 md:py-3 flex items-center gap-3 md:gap-4 md:hover:scale-105 transition-transform z-10 w-fit mx-auto" data-aos="fade-up" data-aos-delay="600">
                 <div class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-[#69D66D] text-white flex items-center justify-center shrink-0 shadow-inner">
                     <span class="material-symbols-outlined text-[16px] md:text-[18px]">check_circle</span>
                 </div>
-                <span class="font-medium text-xs md:text-base italic text-primary/80 font-serif">Aroma Kopi, Solusi Hari</span>
+                <span class="font-medium text-sm md:text-base italic text-primary/80 font-serif whitespace-nowrap">Aroma Kopi, Solusi Hari</span>
             </div>
         </div>
 

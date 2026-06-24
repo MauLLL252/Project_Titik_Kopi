@@ -71,6 +71,10 @@
                 </div>
 
                 <div class="flex items-center gap-4">
+                    <a href="/keranjang" class="lg:hidden text-primary relative">
+                        <span class="material-symbols-outlined text-[28px]">shopping_cart</span>
+                        <span id="nav-cart-badge" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center hidden opacity-0 transition-opacity">0</span>
+                    </a>
                     <button class="lg:hidden text-primary">
                         <span class="material-symbols-outlined text-3xl">menu</span>
                     </button>
@@ -95,7 +99,7 @@
                 </div>
 
                 <!-- Grid Menu -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-6">
                     @php
                         // Dummy data fallback
                         $displayMenus = $menus->isEmpty() ? collect([
@@ -107,13 +111,21 @@
                     @endphp
 
                     @foreach($displayMenus as $menu)
-                        <div class="menu-card bg-white rounded-[1.5rem] border border-stone-200 overflow-hidden flex flex-col hover:shadow-xl transition-all group" data-category="{{ $menu->category_id ?? '' }}">
+                        @php
+                            $isOutOfStock = isset($menu->stock) && $menu->stock <= 0;
+                        @endphp
+                        <div class="menu-card bg-white rounded-[1.5rem] border border-stone-200 overflow-hidden flex flex-col hover:shadow-xl transition-all group {{ $isOutOfStock ? 'opacity-60 grayscale' : '' }}" data-category="{{ $menu->category_id ?? '' }}">
                             <div class="relative aspect-square w-full bg-stone-100 overflow-hidden">
                                 @php
                                     $imgSrc = str_starts_with($menu->image_path, 'http') ? $menu->image_path : asset('storage/' . $menu->image_path);
                                     if(empty($menu->image_path)) $imgSrc = 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=500&q=80';
                                 @endphp
                                 <img src="{{ $imgSrc }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="{{ $menu->name }}">
+                                @if($isOutOfStock)
+                                    <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+                                        <span class="bg-red-500 text-white font-bold px-3 py-1 rounded-full text-xs uppercase tracking-wider">Habis</span>
+                                    </div>
+                                @endif
                             </div>
                             <div class="p-5 flex flex-col flex-1">
                                 <div class="flex justify-between items-start mb-2 gap-2">
@@ -126,10 +138,19 @@
                                     {{ $menu->description ?? 'Deskripsi menu belum tersedia.' }}
                                 </p>
                                 <div class="flex items-center justify-between mt-auto">
-                                    <span class="font-bold text-lg">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
-                                    <button onclick="addToCart({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ $menu->price }}, '{{ $imgSrc }}')" class="w-8 h-8 rounded-full border border-stone-300 flex items-center justify-center text-primary hover:bg-primary hover:text-white hover:border-primary transition-colors active:scale-95">
+                                    <div class="flex flex-col">
+                                        <span class="font-bold text-lg leading-none">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
+                                        <span class="text-[11px] {{ $isOutOfStock ? 'text-red-500 font-bold' : 'text-stone-500 font-medium' }} mt-1">Stok: {{ $menu->stock ?? 'Tersedia' }}</span>
+                                    </div>
+                                    @if(!$isOutOfStock)
+                                    <button onclick="addToCart({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ $menu->price }}, '{{ $imgSrc }}')" class="w-8 h-8 rounded-full border border-stone-300 flex items-center justify-center text-primary hover:bg-primary hover:text-white hover:border-primary transition-colors active:scale-95 shrink-0">
                                         <span class="material-symbols-outlined text-[20px]">add</span>
                                     </button>
+                                    @else
+                                    <button disabled class="w-8 h-8 rounded-full border border-stone-200 flex items-center justify-center text-stone-400 bg-stone-100 shrink-0 cursor-not-allowed">
+                                        <span class="material-symbols-outlined text-[20px]">close</span>
+                                    </button>
+                                    @endif
                                 </div>
                             </div>
                         </div>

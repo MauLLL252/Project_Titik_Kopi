@@ -28,7 +28,10 @@
                     <p class="text-stone-500 text-sm">Kelola ketersediaan meja dan pantau pesanan pelanggan.</p>
                 </div>
                 <!-- Search or Actions -->
-                <div class="flex items-center gap-4 w-full md:w-auto">
+                <div class="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
+                    <a href="{{ route('cashier.tables.print-qr') }}" target="_blank" class="w-full md:w-auto bg-white border border-primary text-primary px-4 py-2.5 rounded-full font-bold text-sm hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 shadow-sm whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[18px]">qr_code_2</span> Cetak QR Meja
+                    </a>
                     <div class="relative w-full md:w-64">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-[20px]">search</span>
                         <input type="text" id="searchInput" placeholder="Cari meja..." class="w-full pl-10 pr-4 py-2.5 rounded-full border border-stone-200 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm bg-white/80 backdrop-blur-sm">

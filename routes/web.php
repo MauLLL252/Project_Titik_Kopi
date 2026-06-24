@@ -18,6 +18,11 @@ Route::get('/', function () {
     return view('index', compact('menus'));
 });
 
+Route::get('/v2', function () {
+    $menus = \App\Models\Menu::where('is_available', true)->take(8)->get();
+    return view('landing-v2', compact('menus'));
+});
+
 Route::get('/pilih-meja', function () {
     $tables = \App\Models\Table::orderBy('id')->get();
     return view('pilih-meja', compact('tables'));
@@ -27,6 +32,9 @@ Route::post('/pilih-meja', function (\Illuminate\Http\Request $request) {
     $request->validate(['table_id' => 'required']);
     $table = \App\Models\Table::find($request->table_id);
     if($table) {
+        if ($table->status === 'occupied') {
+            return redirect('/pilih-meja')->with('error', 'Maaf, ' . $table->table_number . ' saat ini sudah terisi. Silakan pilih meja lain.');
+        }
         $request->session()->put('table_id', $table->id);
         $request->session()->put('table_name', $table->table_number);
         $request->session()->put('notes', $request->notes);
@@ -41,6 +49,8 @@ Route::post('/api/cart/update', [CustomerOrderController::class, 'updateCart'])-
 use App\Http\Controllers\CheckoutController;
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
 Route::post('/api/checkout/process', [CheckoutController::class, 'process'])->name('api.checkout.process');
+Route::post('/api/checkout/cancel', [CheckoutController::class, 'cancel'])->name('api.checkout.cancel');
+Route::post('/api/checkout/success', [CheckoutController::class, 'successCallback'])->name('api.checkout.success');
 Route::post('/api/midtrans/webhook', [CheckoutController::class, 'webhook'])->name('api.midtrans.webhook');
 
 Route::get('/status', [CustomerOrderController::class, 'status'])->name('status');
@@ -50,11 +60,26 @@ Route::get('/api/orders/{order_number}/status', [CustomerOrderController::class,
 // The old api/checkout was just for direct order creation without midtrans, we can keep it or remove it, but user might still have it in old code. We'll leave it.
 Route::post('/api/checkout', [\App\Http\Controllers\CustomerOrderController::class, 'store'])->name('api.checkout');
 
+Route::get('/scan/{table_id}', function ($table_id, \Illuminate\Http\Request $request) {
+    $table = \App\Models\Table::find($table_id);
+    if($table) {
+        if ($table->status === 'occupied') {
+            return redirect('/pilih-meja')->with('error', 'Maaf, ' . $table->table_number . ' saat ini sudah terisi. Silakan pilih meja lain.');
+        }
+        $request->session()->put('table_id', $table->id);
+        $request->session()->put('table_name', $table->table_number);
+        $request->session()->put('notes', $request->notes); // Optionally save notes if needed
+        return redirect()->route('pilih-menu');
+    }
+    return redirect('/pilih-meja')->with('error', 'Meja tidak ditemukan.');
+})->name('scan.table');
+
 // Admin/Cashier Routes
 use App\Http\Controllers\CashierTableController;
 use App\Http\Controllers\CashierPosController;
 
 Route::get('/cashier/tables', [CashierTableController::class, 'index'])->name('cashier.tables');
+Route::get('/cashier/tables/print-qr', [CashierTableController::class, 'printQr'])->name('cashier.tables.print-qr');
 Route::post('/cashier/tables/{id}/checkout', [CashierTableController::class, 'checkoutTable'])->name('cashier.tables.checkout');
 
 Route::get('/cashier/pos', [CashierPosController::class, 'pos'])->name('cashier.pos');

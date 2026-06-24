@@ -75,4 +75,10 @@ class CashierTableController extends Controller
             return response()->json(['error' => 'Terjadi kesalahan: ' . $e->getMessage()], 500);
         }
     }
+
+    public function printQr()
+    {
+        $tables = Table::orderBy('table_number')->get();
+        return view('cashier.print-qr', compact('tables'));
+    }
 }

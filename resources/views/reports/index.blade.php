@@ -19,15 +19,14 @@
                     <p class="font-body-md text-body-md text-on-surface-variant mt-xs">Ringkasan penjualan dan aktivitas kasir hari ini.</p>
                 </div>
                 <div class="flex items-center gap-md self-start md:self-auto">
-                    <!-- Date Filter Pill -->
                     <div class="inline-flex items-center gap-sm bg-surface rounded-full border border-outline-variant/50 px-md py-xs shadow-sm">
                         <span class="material-symbols-outlined text-on-surface-variant text-[18px]">calendar_today</span>
-                        <span class="font-label-sm text-label-sm text-on-surface">Hari Ini, {{ $today->translatedFormat('d M Y') }}</span>
+                        <span class="font-label-sm text-label-sm text-on-surface">Bulan Ini, {{ $currentMonthName }}</span>
                         <span class="material-symbols-outlined text-on-surface-variant text-[20px] cursor-pointer hover:text-primary transition-colors">expand_more</span>
                     </div>
 
                     <!-- Export Excel -->
-                    <a href="{{ route('cashier.reports.export') }}" class="inline-flex items-center gap-sm bg-[#16A34A] text-white hover:bg-green-700 transition-colors rounded-full px-md py-xs shadow-sm font-label-sm font-semibold">
+                    <a href="{{ route('cashier.reports.export', ['month' => $selectedMonth]) }}" class="inline-flex items-center gap-sm bg-[#16A34A] text-white hover:bg-green-700 transition-colors rounded-full px-md py-xs shadow-sm font-label-sm font-semibold">
                         <span class="material-symbols-outlined text-[18px]">download</span>
                         Export Excel
                     </a>
@@ -45,10 +44,10 @@
                         </div>
                     </div>
                     <div>
-                        <div class="font-h2 text-h2 text-on-surface">Rp {{ number_format($totalRevenueToday, 0, ',', '.') }}</div>
+                        <div class="font-h2 text-h2 text-on-surface">Rp {{ number_format($totalRevenueThisMonth, 0, ',', '.') }}</div>
                         <div class="flex items-center gap-xs mt-sm font-caption text-caption {{ $revenueChange >= 0 ? 'text-secondary' : 'text-error' }}">
                             <span class="material-symbols-outlined text-[16px]">{{ $revenueChange >= 0 ? 'trending_up' : 'trending_down' }}</span>
-                            <span>{{ $revenueChange >= 0 ? '+' : '' }}{{ number_format($revenueChange, 1) }}% dari kemarin</span>
+                            <span>{{ $revenueChange >= 0 ? '+' : '' }}{{ number_format($revenueChange, 1) }}% dari bulan lalu</span>
                         </div>
                     </div>
                 </div>
@@ -62,10 +61,10 @@
                         </div>
                     </div>
                     <div>
-                        <div class="font-h2 text-h2 text-on-surface">{{ $totalOrdersToday }}</div>
+                        <div class="font-h2 text-h2 text-on-surface">{{ $totalOrdersThisMonth }}</div>
                         <div class="flex items-center gap-xs mt-sm font-caption text-caption {{ $ordersChange >= 0 ? 'text-secondary' : 'text-on-surface-variant' }}">
                             <span class="material-symbols-outlined text-[16px]">{{ $ordersChange >= 0 ? 'trending_up' : 'horizontal_rule' }}</span>
-                            <span>{{ $ordersChange > 0 ? '+'.$ordersChange : $ordersChange }} pesanan dari kemarin</span>
+                            <span>{{ $ordersChange > 0 ? '+'.$ordersChange : $ordersChange }} pesanan dari bulan lalu</span>
                         </div>
                     </div>
                 </div>
@@ -79,7 +78,7 @@
                         </div>
                     </div>
                     <div>
-                        <div class="font-h2 text-h2 text-on-surface">Rp {{ number_format($avgTransactionToday, 0, ',', '.') }}</div>
+                        <div class="font-h2 text-h2 text-on-surface">Rp {{ number_format($avgTransactionThisMonth, 0, ',', '.') }}</div>
                         <div class="flex items-center gap-xs mt-sm font-caption text-caption text-on-surface-variant">
                             <span class="material-symbols-outlined text-[16px]">horizontal_rule</span>
                             <span>Stabil</span>
@@ -89,9 +88,18 @@
 
                 <!-- Chart Section: Grafik Penjualan (Span 2 Cols) -->
                 <div class="bg-surface rounded-xl border border-outline-variant/30 p-lg shadow-[0_4px_12px_rgba(62,39,35,0.02)] md:col-span-2 flex flex-col h-80">
-                    <div class="flex items-center justify-between mb-lg">
-                        <h3 class="font-h3 text-h3 text-on-surface">Tren Pendapatan Mingguan</h3>
-                        <button class="font-label-sm text-label-sm text-primary hover:text-primary-container transition-colors">Detail</button>
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-lg gap-4">
+                        <h3 class="font-h3 text-h3 text-on-surface">Tren Pendapatan Bulanan: {{ $currentMonthName }}</h3>
+                        
+                        <div class="flex items-center gap-2 bg-surface-container-low p-1 rounded-lg border border-outline-variant/30 shadow-sm">
+                            <a href="?month={{ $prevMonth }}" class="w-8 h-8 rounded text-on-surface-variant flex items-center justify-center hover:bg-surface-variant hover:text-primary transition-colors" title="Bulan Sebelumnya"><span class="material-symbols-outlined text-[20px]">chevron_left</span></a>
+                            
+                            <form action="" method="GET" class="flex items-center m-0">
+                                <input type="month" name="month" value="{{ $selectedMonth }}" class="bg-transparent font-label-sm text-label-sm text-primary focus:outline-none cursor-pointer px-2" onchange="this.form.submit()">
+                            </form>
+                            
+                            <a href="?month={{ $nextMonth }}" class="w-8 h-8 rounded text-on-surface-variant flex items-center justify-center hover:bg-surface-variant hover:text-primary transition-colors" title="Bulan Berikutnya"><span class="material-symbols-outlined text-[20px]">chevron_right</span></a>
+                        </div>
                     </div>
                     <!-- Chart Canvas -->
                     <div class="flex-1 w-full h-full relative">
@@ -112,7 +120,7 @@
                             </div>
                             @endforeach
                         @else
-                            <div class="text-on-surface-variant text-sm">Belum ada data penjualan hari ini.</div>
+                            <div class="text-on-surface-variant text-sm">Belum ada data penjualan bulan ini.</div>
                         @endif
                     </div>
                     <!-- Mini horizontal progress bar representation -->
@@ -126,8 +134,8 @@
                 <!-- Top Selling Items -->
                 <div class="bg-surface rounded-xl border border-outline-variant/30 p-lg shadow-[0_4px_12px_rgba(62,39,35,0.02)] md:col-span-3 mt-sm">
                     <div class="flex items-center justify-between mb-lg border-b border-outline-variant/20 pb-md">
-                        <h3 class="font-h3 text-h3 text-on-surface">Menu Terlaris Hari Ini</h3>
-                        <button class="flex items-center gap-xs font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors">
+                        <h3 class="font-h3 text-h3 text-on-surface">Menu Terlaris Bulan Ini</h3>
+                        <button onclick="document.getElementById('modal-top-items').classList.remove('hidden')" class="flex items-center gap-xs font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors">
                             Lihat Semua <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                         </button>
                     </div>
@@ -151,13 +159,47 @@
                             </div>
                         </div>
                         @empty
-                        <div class="col-span-full text-on-surface-variant text-center py-sm">Belum ada menu yang terjual hari ini.</div>
+                        <div class="col-span-full text-on-surface-variant text-center py-sm">Belum ada menu yang terjual bulan ini.</div>
                         @endforelse
                     </div>
                 </div>
             </div>
         </div>
     </main>
+</div>
+
+<!-- Modal Top Items -->
+<div id="modal-top-items" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
+    <div class="bg-surface rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col shadow-2xl overflow-hidden mx-4">
+        <div class="p-lg border-b border-outline-variant/30 flex justify-between items-center bg-surface-container-low">
+            <h2 class="font-h3 text-h3 text-on-surface">Semua Menu Terjual Bulan Ini</h2>
+            <button onclick="document.getElementById('modal-top-items').classList.add('hidden')" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-variant transition-colors text-on-surface-variant">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="p-lg overflow-y-auto flex-1 bg-surface flex flex-col gap-sm custom-scrollbar">
+            @forelse($topItemsAll as $index => $item)
+            <div class="flex items-center gap-md p-sm rounded-lg hover:bg-surface-container-low transition-colors group border border-transparent hover:border-outline-variant/30">
+                <div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container border border-outline-variant/20">
+                    <img src="{{ $item->image_path ? asset('storage/'.$item->image_path) : 'https://ui-avatars.com/api/?name='.urlencode($item->name).'&background=f4eceb&color=271310' }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
+                </div>
+                <div class="flex-1 flex flex-col justify-center">
+                    <div class="flex justify-between items-start">
+                        <h4 class="font-label-sm text-label-sm text-on-surface line-clamp-1">{{ $item->name }}</h4>
+                        <span class="font-caption text-caption {{ $index === 0 ? 'text-secondary bg-secondary-container/50' : 'text-on-surface-variant bg-surface-variant' }} font-semibold px-xs py-[2px] rounded">#{{ $index + 1 }}</span>
+                    </div>
+                    <span class="font-caption text-caption text-on-surface-variant mt-xs">{{ $item->category_name ?? 'Tanpa Kategori' }}</span>
+                    <div class="flex justify-between items-end mt-xs">
+                        <span class="font-body-md text-body-md text-on-surface font-semibold">{{ $item->total_quantity }} Terjual</span>
+                        <span class="font-label-sm text-label-sm text-primary">Rp {{ number_format($item->total_revenue, 0, ',', '.') }}</span>
+                    </div>
+                </div>
+            </div>
+            @empty
+            <div class="text-on-surface-variant text-center py-xl">Belum ada menu yang terjual bulan ini.</div>
+            @endforelse
+        </div>
+    </div>
 </div>
 @endsection
 

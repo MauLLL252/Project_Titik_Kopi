@@ -113,82 +113,89 @@
         }
     </style>
 </head>
-<body class="font-body-md text-on-surface min-h-screen flex flex-col items-center justify-center bg-[#F9F6F0] bg-[radial-gradient(#d4d4d4_1px,transparent_1px)] [background-size:20px_20px]">
-    <main class="flex-grow flex items-center justify-center w-full px-margin py-2xl">
-        <div class="bg-white w-full max-w-md rounded-xl p-xl shadow-lg flex flex-col items-center border border-outline-variant/30">
-            <!-- Logo area -->
-            <div class="mb-lg flex flex-col items-center">
-                <div class="w-16 h-16 bg-primary-container rounded-full flex items-center justify-center mb-sm shadow-ambient-level-1">
-                    <span class="material-symbols-outlined text-white text-3xl" style="font-variation-settings: 'FILL' 1;">coffee_maker</span>
-                </div>
-            </div>
-            
-            <!-- Header -->
-            <div class="text-center w-full mb-xl">
-                <h1 class="font-h1 text-[32px] font-bold text-primary mb-2">Warkop Titik Kopi</h1>
-                <p class="font-body-md text-body-md text-on-surface-variant">Masuk ke Sistem Kasir</p>
-            </div>
-            
-            <!-- Login Form -->
-            <form action="{{ route('login.submit') }}" method="POST" class="w-full space-y-md">
-                @csrf
-                
-                @if($errors->any())
-                    <div class="bg-error-container text-on-error-container px-md py-sm rounded-lg mb-4 text-sm font-medium text-center">
-                        {{ $errors->first() }}
-                    </div>
-                @endif
+<body class="font-body-md text-on-surface min-h-screen flex flex-col relative">
+    <!-- Background Image with Gradient Overlay -->
+    <div class="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat" style="background-image: url('{{ asset('images/login_bg.png') }}');">
+        <!-- Subtle shadow gradient overlay from top to bottom -->
+        <div class="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/80"></div>
+    </div>
 
-                <!-- Email Input -->
-                <div class="flex flex-col gap-xs">
-                    <label class="font-label-sm text-label-sm text-on-surface" for="email">Email</label>
-                    <div class="relative flex items-center">
-                        <span class="material-symbols-outlined absolute left-sm text-on-surface-variant">mail</span>
-                        <input class="w-full pl-xl pr-sm py-sm rounded-lg border {{ $errors->has('email') ? 'border-error' : 'border-outline-variant' }} bg-surface-container-lowest text-on-surface focus:outline-none focus:border-[#3E2723] focus:ring-1 focus:ring-[#3E2723] transition-colors shadow-ambient-level-1" id="email" name="email" value="{{ old('email') }}" placeholder="admin@titikkopi.com" type="email" required autofocus/>
+    <main class="flex-grow flex w-full min-h-screen relative z-10">
+        <!-- Left Side: Typography -->
+        <div class="hidden md:flex flex-1 flex-col justify-center px-12 lg:px-24">
+            <h1 class="font-h1 text-5xl lg:text-7xl font-bold text-white mb-4 drop-shadow-lg tracking-tight">Warkop Titik Kopi</h1>
+            <p class="font-body-lg text-2xl lg:text-3xl text-white/90 font-medium drop-shadow-md">Sistem Manajemen Kasir Modern</p>
+        </div>
+
+        <!-- Right Side: Login Form -->
+        <div class="w-full md:w-[480px] lg:w-[560px] flex flex-col items-center justify-center px-8 py-12 bg-white shadow-2xl relative">
+            <div class="w-full max-w-md">
+                <!-- Logo area -->
+                <div class="mb-lg flex flex-col items-center">
+                    <div class="w-20 h-20 bg-[#3E2723] rounded-full flex items-center justify-center mb-sm shadow-lg">
+                        <span class="material-symbols-outlined text-white text-4xl" style="font-variation-settings: 'FILL' 1;">coffee_maker</span>
                     </div>
                 </div>
                 
-                <!-- Password Input -->
-                <div class="flex flex-col gap-xs">
-                    <label class="font-label-sm text-label-sm text-on-surface" for="password">Kata Sandi</label>
-                    <div class="relative flex items-center">
-                        <span class="material-symbols-outlined absolute left-sm text-on-surface-variant">lock</span>
-                        <input class="w-full pl-xl pr-sm py-sm rounded-lg border {{ $errors->has('email') ? 'border-error' : 'border-outline-variant' }} bg-surface-container-lowest text-on-surface focus:outline-none focus:border-[#3E2723] focus:ring-1 focus:ring-[#3E2723] transition-colors shadow-ambient-level-1" id="password" name="password" placeholder="••••••••" type="password" required/>
-                        <button aria-label="Toggle password visibility" class="absolute right-sm text-on-surface-variant hover:text-primary transition-colors focus:outline-none" type="button" onclick="document.getElementById('password').type = document.getElementById('password').type === 'password' ? 'text' : 'password'">
-                            <span class="material-symbols-outlined">visibility</span>
-                        </button>
+                <!-- Header -->
+                <div class="text-center w-full mb-xl">
+                    <h2 class="font-h2 text-3xl font-bold text-[#3E2723] mb-2">Selamat Datang</h2>
+                    <p class="font-body-md text-stone-500">Masuk ke Sistem Kasir</p>
+                </div>
+                
+                <!-- Login Form -->
+                <form action="{{ route('login.submit') }}" method="POST" class="w-full space-y-md">
+                    @csrf
+                    
+                    @if($errors->any())
+                        <div class="bg-red-50 text-red-600 px-md py-sm rounded-lg mb-4 text-sm font-medium text-center border border-red-100">
+                            {{ $errors->first() }}
+                        </div>
+                    @endif
+
+                    <!-- Email Input -->
+                    <div class="flex flex-col gap-xs">
+                        <label class="font-label-sm text-sm font-bold text-stone-700 uppercase tracking-wide" for="email">Email</label>
+                        <div class="relative flex items-center">
+                            <span class="material-symbols-outlined absolute left-4 text-stone-400">mail</span>
+                            <input class="w-full pl-12 pr-4 py-3.5 rounded-xl border {{ $errors->has('email') ? 'border-red-400' : 'border-stone-200' }} bg-stone-50 text-stone-800 focus:outline-none focus:border-[#3E2723] focus:ring-1 focus:ring-[#3E2723] transition-colors font-medium" id="email" name="email" value="{{ old('email') }}" placeholder="admin@titikkopi.com" type="email" required autofocus/>
+                        </div>
                     </div>
-                </div>
+                    
+                    <!-- Password Input -->
+                    <div class="flex flex-col gap-xs mt-4">
+                        <label class="font-label-sm text-sm font-bold text-stone-700 uppercase tracking-wide" for="password">Kata Sandi</label>
+                        <div class="relative flex items-center">
+                            <span class="material-symbols-outlined absolute left-4 text-stone-400">lock</span>
+                            <input class="w-full pl-12 pr-12 py-3.5 rounded-xl border {{ $errors->has('email') ? 'border-red-400' : 'border-stone-200' }} bg-stone-50 text-stone-800 focus:outline-none focus:border-[#3E2723] focus:ring-1 focus:ring-[#3E2723] transition-colors font-medium" id="password" name="password" placeholder="••••••••" type="password" required/>
+                            <button aria-label="Toggle password visibility" class="absolute right-4 text-stone-400 hover:text-[#3E2723] transition-colors focus:outline-none" type="button" onclick="document.getElementById('password').type = document.getElementById('password').type === 'password' ? 'text' : 'password'">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Remember Me & Forgot Password -->
+                    <div class="flex items-center justify-between mt-6 mb-8">
+                        <label class="flex items-center gap-2 cursor-pointer group">
+                            <input name="remember" class="w-4.5 h-4.5 rounded text-[#3E2723] focus:ring-[#3E2723] border-stone-300 cursor-pointer" type="checkbox"/>
+                            <span class="text-sm font-medium text-stone-500 group-hover:text-stone-800 transition-colors">Ingat Saya</span>
+                        </label>
+                        <a class="text-sm font-bold text-[#3E2723] hover:text-stone-900 transition-colors underline-offset-4 hover:underline" href="#">Lupa Sandi?</a>
+                    </div>
+                    
+                    <!-- Primary Action Button -->
+                    <button class="w-full bg-[#3E2723] hover:bg-[#2b1b18] text-white font-bold text-lg py-4 rounded-xl shadow-lg shadow-[#3E2723]/20 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 mt-4" type="submit">
+                        Masuk ke Dashboard
+                    </button>
+                </form>
                 
-                <!-- Remember Me & Forgot Password -->
-                <div class="flex items-center justify-between mt-sm mb-lg">
-                    <label class="flex items-center gap-xs cursor-pointer group">
-                        <input name="remember" class="w-4 h-4 rounded text-primary-container focus:ring-primary-container border-outline-variant cursor-pointer" type="checkbox"/>
-                        <span class="font-body-md text-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">Remember Me</span>
-                    </label>
-                    <a class="font-label-sm text-label-sm text-primary hover:text-primary-container transition-colors underline-offset-4 hover:underline" href="#">Lupa Sandi?</a>
+                <div class="mt-12 w-full text-center">
+                    <p class="text-xs text-stone-400">
+                        © 2026 Modern Warkop Systems. All rights reserved.
+                    </p>
                 </div>
-                
-                <!-- Primary Action Button -->
-                <button class="w-full bg-[#3E2723] hover:bg-[#2b1b18] text-white font-button text-button py-md rounded-lg shadow-ambient-level-1 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-sm" type="submit">
-                    Masuk
-                </button>
-            </form>
-            
-            <div class="mt-lg pt-lg border-t border-outline-variant w-full text-center">
-                <p class="font-caption text-caption text-on-surface-variant flex items-center justify-center gap-xs">
-                    <span class="material-symbols-outlined text-[16px]">support_agent</span>
-                    Butuh bantuan? <a class="text-primary hover:underline font-semibold" href="#">Hubungi Support IT</a>
-                </p>
             </div>
         </div>
     </main>
-
-    <!-- Footer Component from JSON -->
-    <footer class="w-full py-lg px-margin flex flex-col md:flex-row justify-between items-center gap-md border-t border-outline-variant bg-surface-container-lowest">
-        <div class="font-caption text-caption text-on-surface-variant">
-            © 2026 Modern Warkop Systems. All rights reserved.
-        </div>
-    </footer>
 </body>
 </html>

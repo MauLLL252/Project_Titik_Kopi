@@ -284,6 +284,29 @@
             }
         };
 
+        const removeItem = async (id) => {
+            if(document.getElementById('btn-pay').disabled) return;
+            setBtnLoading(true);
+            try {
+                const response = await fetch('/api/cart/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    body: JSON.stringify({ action: 'remove', item: { id: id } })
+                });
+                const data = await response.json();
+                if(response.ok) {
+                    window.location.reload();
+                } else {
+                    alert('Gagal menghapus keranjang.');
+                    setBtnLoading(false);
+                }
+            } catch (error) {
+                console.error(error);
+                alert('Terjadi kesalahan jaringan.');
+                setBtnLoading(false);
+            }
+        };
+
         const proceedToPayment = () => {
             if(document.getElementById('btn-pay').disabled) return;
             window.location.href = '/checkout';
