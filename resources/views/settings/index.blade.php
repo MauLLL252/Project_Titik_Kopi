@@ -26,6 +26,7 @@
 @section('content')    
 <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
     <header class="md:hidden flex items-center justify-between p-gutter border-b border-outline-variant/20 bg-surface">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
         <div class="font-h3 text-h3 font-bold text-primary">Pengaturan</div>
         <button class="text-on-surface-variant p-sm">
             <span class="material-symbols-outlined">menu</span>
@@ -185,6 +186,34 @@
                                 Ubah Jadwal
                             </button>
                         </section>
+
+                        <!-- Manajemen Kasir -->
+                        <section class="bg-surface border border-outline-variant/30 rounded-xl p-md md:p-lg shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                            <div class="flex justify-between items-center mb-md border-b border-outline-variant/20 pb-sm">
+                                <h2 class="font-h3 text-h3 text-on-surface flex items-center gap-sm">
+                                    <span class="material-symbols-outlined text-primary">group</span>
+                                    Manajemen Kasir
+                                </h2>
+                                <button type="button" onclick="document.getElementById('modal-user-add').classList.remove('hidden')" class="text-primary hover:text-primary-fixed-dim transition-colors flex items-center gap-xs font-label-sm text-label-sm">
+                                    <span class="material-symbols-outlined text-[18px]">person_add</span> Tambah
+                                </button>
+                            </div>
+                            <div class="space-y-sm">
+                                @forelse($users as $user)
+                                <div class="flex justify-between items-center py-sm border-b border-surface-container-highest last:border-0">
+                                    <div>
+                                        <div class="font-body-md text-body-md text-on-surface">{{ $user->name }}</div>
+                                        <div class="font-caption text-caption text-on-surface-variant">{{ $user->email }}</div>
+                                    </div>
+                                    <button type="button" onclick="openEditUser({{ $user->id }}, '{{ addslashes($user->name) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}')" class="p-xs text-on-surface-variant hover:text-primary transition-colors">
+                                        <span class="material-symbols-outlined text-[18px]">edit</span>
+                                    </button>
+                                </div>
+                                @empty
+                                    <div class="text-on-surface-variant text-sm text-center py-sm">Belum ada pengguna.</div>
+                                @endforelse
+                            </div>
+                        </section>
                     </div>
                 </div>
 
@@ -287,24 +316,8 @@
                     <label class="block font-label-sm text-label-sm text-on-surface">Password</label>
                     <input type="password" name="password" class="w-full bg-surface-container-lowest border border-primary/20 rounded-lg px-md py-sm text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none" placeholder="Minimal 6 karakter" required minlength="6"/>
                 </div>
-                <div class="space-y-xs">
-                    <label class="block font-label-sm text-label-sm text-on-surface">Peran Akses</label>
-                    <div class="grid grid-cols-2 gap-sm">
-                        <label class="flex items-center gap-sm p-sm bg-surface-container-lowest border border-primary/20 rounded-lg cursor-pointer hover:bg-surface-container-low transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-                            <input type="radio" name="role" value="cashier" class="accent-primary" checked/>
-                            <div>
-                                <div class="text-sm font-semibold text-on-surface">Staff</div>
-                                <div class="text-[11px] text-on-surface-variant">Kasir biasa</div>
-                            </div>
-                        </label>
-                        <label class="flex items-center gap-sm p-sm bg-surface-container-lowest border border-primary/20 rounded-lg cursor-pointer hover:bg-surface-container-low transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-                            <input type="radio" name="role" value="admin" class="accent-primary"/>
-                            <div>
-                                <div class="text-sm font-semibold text-on-surface">Manager</div>
-                                <div class="text-[11px] text-on-surface-variant">Akses penuh</div>
-                            </div>
-                        </label>
-                    </div>
+                <div class="hidden">
+                    <input type="hidden" name="role" value="cashier"/>
                 </div>
             </div>
             <div class="flex justify-end gap-sm p-lg border-t border-outline-variant/20">
@@ -338,24 +351,8 @@
                     <label class="block font-label-sm text-label-sm text-on-surface">Password Baru <span class="text-on-surface-variant">(Kosongkan jika tidak diubah)</span></label>
                     <input type="password" name="password" class="w-full bg-surface-container-lowest border border-primary/20 rounded-lg px-md py-sm text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none" placeholder="Isi jika ingin ganti password" minlength="6"/>
                 </div>
-                <div class="space-y-xs">
-                    <label class="block font-label-sm text-label-sm text-on-surface">Peran Akses</label>
-                    <div class="grid grid-cols-2 gap-sm">
-                        <label class="flex items-center gap-sm p-sm bg-surface-container-lowest border border-primary/20 rounded-lg cursor-pointer hover:bg-surface-container-low transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-                            <input type="radio" id="edit-role-cashier" name="role" value="cashier" class="accent-primary"/>
-                            <div>
-                                <div class="text-sm font-semibold text-on-surface">Staff</div>
-                                <div class="text-[11px] text-on-surface-variant">Kasir biasa</div>
-                            </div>
-                        </label>
-                        <label class="flex items-center gap-sm p-sm bg-surface-container-lowest border border-primary/20 rounded-lg cursor-pointer hover:bg-surface-container-low transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-                            <input type="radio" id="edit-role-admin" name="role" value="admin" class="accent-primary"/>
-                            <div>
-                                <div class="text-sm font-semibold text-on-surface">Manager</div>
-                                <div class="text-[11px] text-on-surface-variant">Akses penuh</div>
-                            </div>
-                        </label>
-                    </div>
+                <div class="hidden">
+                    <input type="hidden" id="edit-role-cashier" name="role" value="cashier"/>
                 </div>
             </div>
             <div class="flex justify-between p-lg border-t border-outline-variant/20">
@@ -405,11 +402,7 @@
         currentEditUserId = id;
         document.getElementById('edit-user-name').value = name;
         document.getElementById('edit-user-email').value = email;
-        if (role === 'admin') {
-            document.getElementById('edit-role-admin').checked = true;
-        } else {
-            document.getElementById('edit-role-cashier').checked = true;
-        }
+        // Role setting is removed from UI as per management rules
         document.getElementById('form-user-edit').action = `/cashier/settings/users/${id}`;
         document.getElementById('modal-user-edit').classList.remove('hidden');
     }

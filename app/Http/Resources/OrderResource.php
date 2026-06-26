@@ -36,6 +36,8 @@ class OrderResource extends JsonResource
                 ];
             }),
             'shift' => $this->whenLoaded('shift'),
+            'user' => $this->whenLoaded('user'),
+            'cashier_name' => $this->user ? $this->user->name : ($this->shift && $this->shift->user ? $this->shift->user->name : 'Sistem'),
             
             // Pertahankan items walau status BATAL untuk keperluan frontend
             'items' => $this->whenLoaded('items', function () {

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pilih Menu - Warkop Titik Kopi</title>
@@ -125,6 +126,10 @@
                                     <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
                                         <span class="bg-red-500 text-white font-bold px-3 py-1 rounded-full text-xs uppercase tracking-wider">Habis</span>
                                     </div>
+                                @elseif(isset($menu->discount) && $menu->discount > 0)
+                                    <div class="absolute top-3 left-3 bg-[#D4AF37] text-[#2C1A14] font-bold px-3 py-1 rounded-full text-[10px] sm:text-xs uppercase tracking-wider shadow-md">
+                                        Diskon
+                                    </div>
                                 @endif
                             </div>
                             <div class="p-5 flex flex-col flex-1">
@@ -139,11 +144,19 @@
                                 </p>
                                 <div class="flex items-center justify-between mt-auto">
                                     <div class="flex flex-col">
-                                        <span class="font-bold text-lg leading-none">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
+                                        @if(isset($menu->discount) && $menu->discount > 0)
+                                            <span class="text-xs text-stone-400 line-through mb-0.5">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
+                                            <span class="font-bold text-lg leading-none text-[#D4AF37]">Rp {{ number_format($menu->price - $menu->discount, 0, ',', '.') }}</span>
+                                        @else
+                                            <span class="font-bold text-lg leading-none">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
+                                        @endif
                                         <span class="text-[11px] {{ $isOutOfStock ? 'text-red-500 font-bold' : 'text-stone-500 font-medium' }} mt-1">Stok: {{ $menu->stock ?? 'Tersedia' }}</span>
                                     </div>
                                     @if(!$isOutOfStock)
-                                    <button onclick="addToCart({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ $menu->price }}, '{{ $imgSrc }}')" class="w-8 h-8 rounded-full border border-stone-300 flex items-center justify-center text-primary hover:bg-primary hover:text-white hover:border-primary transition-colors active:scale-95 shrink-0">
+                                    @php
+                                        $actualPrice = (isset($menu->discount) && $menu->discount > 0) ? ($menu->price - $menu->discount) : $menu->price;
+                                    @endphp
+                                    <button onclick="addToCart({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ $actualPrice }}, '{{ $imgSrc }}')" class="w-8 h-8 rounded-full border border-stone-300 flex items-center justify-center text-primary hover:bg-primary hover:text-white hover:border-primary transition-colors active:scale-95 shrink-0">
                                         <span class="material-symbols-outlined text-[20px]">add</span>
                                     </button>
                                     @else

@@ -89,26 +89,39 @@ class CashierPosController extends Controller
                 'total_amount' => $total,
                 'payment_method' => $paymentMethod === 'cash' ? 'cash' : 'midtrans',
                 'payment_status' => $paymentMethod === 'cash' ? 'paid' : 'pending',
-                'status' => 'menunggu', // All new orders start at menunggu for kitchen
+                'status' => 'diproses', // Pesanan dari POS langsung diproses
                 'order_type' => $orderType,
                 'shift_id' => 1,
+                'user_id' => auth()->id(),
             ]);
 
+            $subtotal = 0;
             foreach ($cart as $item) {
                 $menu = Menu::lockForUpdate()->find($item['id']);
+                if (!$menu) continue;
                 if ($menu->stock < $item['qty']) {
                     throw new \Exception("Stok untuk {$menu->name} tidak mencukupi. Sisa: {$menu->stock}");
                 }
                 $menu->decrement('stock', $item['qty']);
 
+                $actualPrice = max(0, $menu->price - $menu->discount);
+                $subtotal += ($actualPrice * $item['qty']);
+
                 OrderItem::create([
                     'order_id' => $order->id,
                     'menu_id' => $item['id'],
                     'quantity' => $item['qty'],
-                    'price' => $item['price'],
-                    'subtotal' => $item['price'] * $item['qty'],
+                    'price' => $actualPrice,
+                    'subtotal' => $actualPrice * $item['qty'],
                 ]);
             }
+
+            $tax = $subtotal * 0.10;
+            $total = $subtotal + $tax;
+            
+            $order->update([
+                'total_amount' => $total
+            ]);
 
             DB::commit();
 

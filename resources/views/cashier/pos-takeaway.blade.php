@@ -63,13 +63,16 @@
         <div class="flex-1 overflow-y-auto p-6" id="menuScrollArea">
             <div class="grid grid-cols-3 xl:grid-cols-4 gap-4" id="menuGrid">
                 @foreach($menus as $menu)
+                @php
+                    $actualPrice = (isset($menu->discount) && $menu->discount > 0) ? ($menu->price - $menu->discount) : $menu->price;
+                @endphp
                 <div class="menu-item menu-card bg-white rounded-2xl border border-stone-200 overflow-hidden cursor-pointer transition-all duration-300 relative flex flex-col h-full" 
                      data-id="{{ $menu->id }}" 
                      data-name="{{ $menu->name }}" 
-                     data-price="{{ $menu->price }}" 
+                     data-price="{{ $actualPrice }}" 
                      data-stock="{{ $menu->stock }}"
                      data-category="{{ $menu->category_id }}"
-                     onclick="addToCart({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ $menu->price }}, {{ $menu->stock }})">
+                     onclick="addToCart({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{ $actualPrice }}, {{ $menu->stock }})">
                     
                     <!-- Stock Badge -->
                     <div class="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-md shadow-sm border border-stone-100 z-10 flex items-center gap-1">
@@ -78,6 +81,11 @@
 
                     <!-- Image (1:1 Ratio) -->
                     <div class="aspect-square bg-stone-100 relative w-full overflow-hidden">
+                        @if(isset($menu->discount) && $menu->discount > 0)
+                            <div class="absolute top-2 left-2 bg-[#D4AF37] text-[#2C1A14] font-bold px-2 py-0.5 rounded-md text-[10px] uppercase tracking-wider shadow-sm z-10">
+                                Diskon
+                            </div>
+                        @endif
                         @if($menu->image_path)
                             <img src="{{ Storage::url($menu->image_path) }}" alt="{{ $menu->name }}" class="w-full h-full object-cover">
                         @else
@@ -90,7 +98,14 @@
                     <!-- Content -->
                     <div class="p-3 flex flex-col flex-1 justify-between bg-white">
                         <h3 class="font-bold text-stone-800 text-sm leading-tight mb-1">{{ $menu->name }}</h3>
-                        <div class="font-bold text-[#3E2723] text-sm mt-auto">Rp {{ number_format($menu->price, 0, ',', '.') }}</div>
+                        <div class="flex flex-col mt-auto">
+                            @if(isset($menu->discount) && $menu->discount > 0)
+                                <span class="text-[10px] text-stone-400 line-through mb-0.5">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
+                                <span class="font-bold text-[#D4AF37] text-sm">Rp {{ number_format($actualPrice, 0, ',', '.') }}</span>
+                            @else
+                                <span class="font-bold text-[#3E2723] text-sm">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
+                            @endif
+                        </div>
                     </div>
                 </div>
                 @endforeach

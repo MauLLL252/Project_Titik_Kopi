@@ -15,12 +15,14 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     $menus = \App\Models\Menu::where('is_available', true)->take(8)->get();
-    return view('index', compact('menus'));
+    $settingsData = \App\Models\Setting::all()->pluck('value', 'key');
+    return view('index', compact('menus', 'settingsData'));
 });
 
 Route::get('/v2', function () {
     $menus = \App\Models\Menu::where('is_available', true)->take(8)->get();
-    return view('landing-v2', compact('menus'));
+    $settingsData = \App\Models\Setting::all()->pluck('value', 'key');
+    return view('welcome', compact('menus', 'settingsData'));
 });
 
 Route::get('/pilih-meja', function () {
@@ -74,16 +76,7 @@ Route::get('/scan/{table_id}', function ($table_id, \Illuminate\Http\Request $re
     return redirect('/pilih-meja')->with('error', 'Meja tidak ditemukan.');
 })->name('scan.table');
 
-// Admin/Cashier Routes
-use App\Http\Controllers\CashierTableController;
-use App\Http\Controllers\CashierPosController;
 
-Route::get('/cashier/tables', [CashierTableController::class, 'index'])->name('cashier.tables');
-Route::get('/cashier/tables/print-qr', [CashierTableController::class, 'printQr'])->name('cashier.tables.print-qr');
-Route::post('/cashier/tables/{id}/checkout', [CashierTableController::class, 'checkoutTable'])->name('cashier.tables.checkout');
-
-Route::get('/cashier/pos', [CashierPosController::class, 'pos'])->name('cashier.pos');
-Route::post('/cashier/pos', [CashierPosController::class, 'storePos'])->name('cashier.pos.store');
 
 Route::get('/pembayaran/sukses', function () {
     return view('pembayaran-sukses');
@@ -114,27 +107,36 @@ Route::middleware('auth')->prefix('cashier')->group(function () {
         return view('cashier.menu', compact('categories'));
     })->name('cashier.menus.index');
 
-    Route::get('/menu/create', function () {
-        $categories = \App\Models\Category::all();
-        return view('cashier.menu_create', compact('categories'));
-    })->name('cashier.menus.create');
+    Route::get('/tables', [\App\Http\Controllers\CashierTableController::class, 'index'])->name('cashier.tables');
+    Route::get('/tables/print-qr', [\App\Http\Controllers\CashierTableController::class, 'printQr'])->name('cashier.tables.print-qr');
+    Route::post('/tables/{id}/checkout', [\App\Http\Controllers\CashierTableController::class, 'checkoutTable'])->name('cashier.tables.checkout');
 
-    Route::get('/menu/{id}/edit', function ($id) {
-        $menu = \App\Models\Menu::with('category')->findOrFail($id);
-        $categories = \App\Models\Category::all();
-        return view('cashier.edit-menu', compact('menu', 'categories'));
-    })->name('cashier.menus.edit');
+    Route::get('/pos', [\App\Http\Controllers\CashierPosController::class, 'pos'])->name('cashier.pos');
+    Route::post('/pos', [\App\Http\Controllers\CashierPosController::class, 'storePos'])->name('cashier.pos.store');
 
-    Route::get('/reports', [ReportController::class, 'index'])->name('cashier.reports.index');
-    Route::get('/reports/export', [ReportController::class, 'export'])->name('cashier.reports.export');
-    
-    Route::get('/settings', [SettingController::class, 'index'])->name('cashier.settings');
-    Route::put('/settings', [SettingController::class, 'update'])->name('cashier.settings.update');
-    Route::post('/settings/schedule', [SettingController::class, 'updateSchedule'])->name('cashier.settings.schedule');
-    Route::post('/settings/printers', [SettingController::class, 'storePrinter'])->name('cashier.settings.printers.store');
-    Route::delete('/settings/printers/{id}', [SettingController::class, 'deletePrinter'])->name('cashier.settings.printers.delete');
-    Route::get('/settings/printers/{id}/test', [SettingController::class, 'testPrint'])->name('cashier.settings.printers.test');
-    Route::post('/settings/users', [SettingController::class, 'storeUser'])->name('cashier.settings.users.store');
-    Route::put('/settings/users/{id}', [SettingController::class, 'updateUser'])->name('cashier.settings.users.update');
-    Route::delete('/settings/users/{id}', [SettingController::class, 'deleteUser'])->name('cashier.settings.users.delete');
+    Route::middleware([\App\Http\Middleware\CheckAdminRole::class])->group(function () {
+        Route::get('/menu/create', function () {
+            $categories = \App\Models\Category::all();
+            return view('cashier.menu_create', compact('categories'));
+        })->name('cashier.menus.create');
+        
+        Route::get('/menu/{id}/edit', function ($id) {
+            $menu = \App\Models\Menu::with('category')->findOrFail($id);
+            $categories = \App\Models\Category::all();
+            return view('cashier.edit-menu', compact('menu', 'categories'));
+        })->name('cashier.menus.edit');
+
+        Route::get('/reports', [ReportController::class, 'index'])->name('cashier.reports.index');
+        Route::get('/reports/export', [ReportController::class, 'export'])->name('cashier.reports.export');
+        
+        Route::get('/settings', [SettingController::class, 'index'])->name('cashier.settings');
+        Route::put('/settings', [SettingController::class, 'update'])->name('cashier.settings.update');
+        Route::post('/settings/schedule', [SettingController::class, 'updateSchedule'])->name('cashier.settings.schedule');
+        Route::post('/settings/printers', [SettingController::class, 'storePrinter'])->name('cashier.settings.printers.store');
+        Route::delete('/settings/printers/{id}', [SettingController::class, 'deletePrinter'])->name('cashier.settings.printers.delete');
+        Route::get('/settings/printers/{id}/test', [SettingController::class, 'testPrint'])->name('cashier.settings.printers.test');
+        Route::post('/settings/users', [SettingController::class, 'storeUser'])->name('cashier.settings.users.store');
+        Route::put('/settings/users/{id}', [SettingController::class, 'updateUser'])->name('cashier.settings.users.update');
+        Route::delete('/settings/users/{id}', [SettingController::class, 'deleteUser'])->name('cashier.settings.users.delete');
+    });
 });

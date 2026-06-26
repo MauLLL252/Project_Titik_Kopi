@@ -76,15 +76,29 @@ class CheckoutController extends Controller
                 'notes' => $request->session()->get('order_notes', null),
             ]);
 
+            $actualSubtotal = 0;
             foreach ($cart as $item) {
+                $menuModel = \App\Models\Menu::find($item['id']);
+                if (!$menuModel) continue;
+
+                $actualPrice = max(0, $menuModel->price - $menuModel->discount);
+                $actualSubtotal += ($actualPrice * $item['qty']);
+
                 OrderItem::create([
                     'order_id' => $order->id,
                     'menu_id' => $item['id'],
                     'quantity' => $item['qty'],
-                    'price' => $item['price'],
-                    'subtotal' => $item['price'] * $item['qty'],
+                    'price' => $actualPrice,
+                    'subtotal' => $actualPrice * $item['qty'],
                 ]);
+
+                // Kurangi stok menu
+                $menuModel->stock = max(0, $menuModel->stock - $item['qty']);
+                $menuModel->save();
             }
+            
+            $tax = $actualSubtotal * 0.10;
+            $order->update(['total_amount' => $actualSubtotal + $tax]);
 
             if ($table) {
                 $table->update(['status' => 'occupied']);
@@ -132,11 +146,20 @@ class CheckoutController extends Controller
             return response()->json(['error' => 'No order number provided'], 400);
         }
 
-        $order = Order::where('order_number', $orderNumber)->first();
+        $order = Order::with('items')->where('order_number', $orderNumber)->first();
         if ($order && $order->payment_status === 'pending') {
             $order->status = 'dibatalkan';
             $order->payment_status = 'failed';
             $order->save();
+
+            // Kembalikan stok
+            foreach ($order->items as $item) {
+                $menuModel = \App\Models\Menu::find($item->menu_id);
+                if ($menuModel) {
+                    $menuModel->stock += $item->quantity;
+                    $menuModel->save();
+                }
+            }
 
             if ($order->table_id) {
                 $table = Table::find($order->table_id);

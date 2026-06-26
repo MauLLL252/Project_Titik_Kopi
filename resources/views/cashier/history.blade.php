@@ -23,6 +23,7 @@
     <main class="flex-1 flex flex-col h-full overflow-hidden bg-background">
         <!-- Header Section -->
         <header class="px-xl py-lg flex items-center justify-between border-b border-outline-variant/30 bg-surface/90 backdrop-blur-md z-30 flex-shrink-0">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
             <div>
                 <h1 class="font-h2 text-h2 text-primary">Riwayat Pesanan</h1>
                 <p class="font-body-md text-body-md text-on-surface-variant mt-xs">Kelola semua transaksi harian Warkop Titik Kopi.</p>
@@ -65,6 +66,7 @@
                             <button data-status="diarsipkan" class="status-btn px-md py-xs rounded-md text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors">Diarsipkan</button>
                             <button data-status="menunggu" class="status-btn px-md py-xs rounded-md text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors">Menunggu</button>
                             <button data-status="diproses" class="status-btn px-md py-xs rounded-md text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors">Diproses</button>
+                            <button data-status="batal" class="status-btn px-md py-xs rounded-md text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface transition-colors">Dibatalkan</button>
                         </div>
                     </div>
                 </div>
@@ -272,7 +274,7 @@
                     ${order.customer_name ? `<div class="flex justify-between"><span class="text-on-surface-variant">Pelanggan</span> <span class="font-medium">${order.customer_name}</span></div>` : ''}
                     ${!order.is_takeaway && order.table ? `<div class="flex justify-between"><span class="text-on-surface-variant">Meja</span> <span class="font-medium">${order.table.table_number}</span></div>` : ''}
                     <div class="flex justify-between"><span class="text-on-surface-variant">Waktu</span> <span class="font-medium">${order.date} ${order.time}</span></div>
-                    ${order.shift && order.shift.user ? `<div class="flex justify-between"><span class="text-on-surface-variant">Kasir</span> <span class="font-medium">${order.shift.user.name}</span></div>` : ''}
+                    <div class="flex justify-between"><span class="text-on-surface-variant">Kasir</span> <span class="font-medium">${order.cashier_name}</span></div>
                 </div>
                 <h4 class="font-label-sm text-on-surface-variant mb-sm uppercase tracking-wider">Item Pesanan</h4>
                 <div class="flex flex-col">

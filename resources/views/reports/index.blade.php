@@ -14,6 +14,7 @@
         <div class="max-w-[1200px] mx-auto p-gutter md:p-xl flex flex-col gap-lg">
             <!-- Page Header -->
             <header class="flex flex-col md:flex-row md:items-end justify-between gap-md pt-sm">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
                 <div>
                     <h1 class="font-h1 text-h1 text-primary">Laporan Kinerja</h1>
                     <p class="font-body-md text-body-md text-on-surface-variant mt-xs">Ringkasan penjualan dan aktivitas kasir hari ini.</p>

@@ -22,13 +22,17 @@ use App\Http\Controllers\API\OrderHistoryController;
 use App\Http\Controllers\API\CashierDashboardController;
 use App\Http\Controllers\API\MenuManagementController;
 
-Route::prefix('cashier')->group(function () {
+Route::middleware(['web', 'auth'])->prefix('cashier')->group(function () {
     // Menu Management
     Route::get('/menus', [MenuManagementController::class, 'index']);
-    Route::post('/menus', [MenuManagementController::class, 'store']);
-    Route::put('/menus/{id}', [MenuManagementController::class, 'update']);
-    Route::delete('/menus/{id}', [MenuManagementController::class, 'destroy']);
     Route::patch('/menus/{id}/toggle-availability', [MenuManagementController::class, 'toggleAvailability']);
+    Route::patch('/menus/{id}/stock', [MenuManagementController::class, 'updateStock']);
+
+    Route::middleware([\App\Http\Middleware\CheckAdminRole::class])->group(function () {
+        Route::post('/menus', [MenuManagementController::class, 'store']);
+        Route::put('/menus/{id}', [MenuManagementController::class, 'update']);
+        Route::delete('/menus/{id}', [MenuManagementController::class, 'destroy']);
+    });
 
     // Dashboard Kanban (from previous request)
     Route::get('/orders/kanban', [CashierDashboardController::class, 'getKanbanOrders']);

@@ -21,10 +21,12 @@
                 <h1 class="font-h1 text-h1 text-primary">Manajemen Menu</h1>
                 <p class="font-body-md text-body-md text-on-surface-variant mt-xs">Kelola ketersediaan dan harga produk.</p>
             </div>
+            @if(auth()->user()->role === 'admin')
             <a href="{{ route('cashier.menus.create') }}" class="bg-primary text-on-primary font-button text-button px-md py-sm rounded-lg flex items-center gap-sm hover:opacity-90 transition-opacity">
                 <span class="material-symbols-outlined">add</span>
                 Tambah Menu
             </a>
+            @endif
         </div>
 
         <!-- Filters & Categories -->
@@ -59,6 +61,7 @@
     <script>
         const API_BASE = '/api/cashier';
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        const isAdmin = {{ auth()->user()->role === 'admin' ? 'true' : 'false' }};
         
         let currentPage = 1;
         let lastPage = 1;
@@ -137,23 +140,47 @@
                             <span class="w-2 h-2 rounded-full ${badgeBg}"></span>
                             <span class="font-caption text-caption ${badgeText} font-medium">${badgeLabel}</span>
                         </div>
+                        ${(menu.discount && menu.discount > 0) ? `
+                        <div class="absolute top-sm left-sm bg-[#D4AF37] text-[#2C1A14] font-bold px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider shadow-md">
+                            Diskon
+                        </div>
+                        ` : ''}
                     </div>
                     <div class="p-md flex-grow flex flex-col justify-between">
                         <div>
                             <div class="flex justify-between items-start mb-xs">
                                 <h3 class="font-h3 text-h3 text-on-surface text-lg">${menu.name}</h3>
+                                ${isAdmin ? `
                                 <a href="/cashier/menu/${menu.id}/edit" class="text-on-surface-variant hover:text-primary transition-colors">
                                     <span class="material-symbols-outlined text-[20px]">edit</span>
-                                </a>
+                                </a>` : ''}
                             </div>
                             <p class="font-caption text-caption text-on-surface-variant mb-md line-clamp-2">${menu.description || 'Tidak ada deskripsi'}</p>
                         </div>
-                        <div class="flex justify-between items-center mt-auto pt-sm border-t border-outline-variant/20">
-                            <span class="font-button text-button ${priceClass}">${formatRupiah(menu.price)}</span>
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" class="sr-only peer" ${isAvailable ? 'checked' : ''} onchange="toggleAvailability(${menu.id}, this.checked)">
-                                <div class="w-9 h-5 bg-outline-variant rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-secondary"></div>
-                            </label>
+                        <div class="flex flex-col gap-sm mt-auto pt-sm border-t border-outline-variant/20">
+                            <div class="flex justify-between items-center">
+                                ${(menu.discount && menu.discount > 0) ? `
+                                <div class="flex flex-col">
+                                    <span class="text-[10px] text-stone-400 line-through mb-0.5">${formatRupiah(menu.price)}</span>
+                                    <span class="font-button text-button text-primary">${formatRupiah(menu.price - menu.discount)}</span>
+                                </div>
+                                ` : `
+                                <span class="font-button text-button ${priceClass}">${formatRupiah(menu.price)}</span>
+                                `}
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer" ${isAvailable ? 'checked' : ''} onchange="toggleAvailability(${menu.id}, this.checked)">
+                                    <div class="w-9 h-5 bg-outline-variant rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-secondary"></div>
+                                </label>
+                            </div>
+                            <div class="flex justify-between items-center bg-surface-container-low px-sm py-xs rounded-md">
+                                <span class="font-caption text-caption text-on-surface-variant">Stok:</span>
+                                <div class="flex items-center gap-xs">
+                                    <input type="number" id="stock-${menu.id}" value="${menu.stock ?? 0}" min="0" class="w-16 px-2 py-1 text-sm border border-outline-variant rounded bg-surface focus:outline-none focus:border-primary text-center">
+                                    <button onclick="updateStockManual(${menu.id})" class="p-1 bg-primary text-on-primary rounded hover:opacity-90" title="Simpan Stok">
+                                        <span class="material-symbols-outlined text-[16px]">save</span>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -175,10 +202,6 @@
                 });
                 
                 if (response.ok) {
-                    // Update successful, optionally we can trigger fetchMenus to completely reflect UI changes
-                    // Since it's light, we can re-render to apply the grayscale/opacity changes correctly.
-                    // If we just want instant feedback without reload, we could manipulate the DOM directly.
-                    // But for simplicity and consistency, let's re-fetch the current page.
                     currentPage = 1;
                     fetchMenus();
                 } else {
@@ -186,6 +209,39 @@
                 }
             } catch (error) {
                 console.error("Failed to update availability:", error);
+                alert('Terjadi kesalahan jaringan');
+            }
+        }
+
+        async function updateStockManual(id) {
+            const stockInput = document.getElementById(`stock-${id}`);
+            const newStock = stockInput.value;
+            
+            if(newStock === '' || newStock < 0) {
+                alert('Stok tidak valid');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/menus/${id}/stock`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ stock: newStock })
+                });
+                
+                if (response.ok) {
+                    // Refresh view
+                    currentPage = 1;
+                    fetchMenus();
+                } else {
+                    alert('Gagal mengubah stok');
+                }
+            } catch (error) {
+                console.error("Failed to update stock:", error);
                 alert('Terjadi kesalahan jaringan');
             }
         }

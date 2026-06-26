@@ -46,7 +46,7 @@ class CashierDashboardController extends Controller
     public function updateOrderStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:menunggu,diproses,selesai,diarsipkan'
+            'status' => 'required|in:menunggu,diproses,selesai,diarsipkan,batal'
         ]);
 
         $order = Order::with('table')->findOrFail($id);
@@ -54,11 +54,29 @@ class CashierDashboardController extends Controller
         DB::beginTransaction();
         try {
             $order->status = $request->status;
+            if ($request->status === 'batal') {
+                $order->payment_status = 'failed';
+            }
+            if (($request->status === 'diproses' || $request->status === 'batal') && is_null($order->user_id)) {
+                $order->user_id = auth()->id();
+            }
             $order->save();
 
-            // Jika status diarsipkan, kosongkan meja jika ada
-            if ($request->status === 'diarsipkan' && $order->table_id) {
+            // Jika status diarsipkan atau batal, kosongkan meja jika ada
+            if (($request->status === 'diarsipkan' || $request->status === 'batal') && $order->table_id) {
                 $order->table->update(['status' => 'available']);
+            }
+
+            // Kembalikan stok jika batal
+            if ($request->status === 'batal') {
+                $order->load('items');
+                foreach ($order->items as $item) {
+                    $menuModel = \App\Models\Menu::find($item->menu_id);
+                    if ($menuModel) {
+                        $menuModel->stock += $item->quantity;
+                        $menuModel->save();
+                    }
+                }
             }
 
             DB::commit();

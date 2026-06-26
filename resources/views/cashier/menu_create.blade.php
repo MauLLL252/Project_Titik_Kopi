@@ -118,10 +118,18 @@
                         </div>
                     </div>
 
-                    <!-- Stock -->
-                    <div class="mb-6">
-                        <label class="block text-sm font-bold text-stone-500 mb-2">Stok Awal</label>
-                        <input type="number" id="menuStock" name="stock" value="50" min="0" required class="w-full md:w-1/2 px-4 py-3 bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-[#3E2723] focus:ring-1 focus:ring-[#3E2723] text-stone-800 font-medium transition-colors">
+                    <!-- Stock & Discount -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-sm font-bold text-stone-500 mb-2">Stok Awal</label>
+                            <input type="number" id="menuStock" name="stock" value="50" min="0" required class="w-full px-4 py-3 bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-[#3E2723] focus:ring-1 focus:ring-[#3E2723] text-stone-800 font-medium transition-colors">
+                        </div>
+                        @if(auth()->check() && auth()->user()->role === 'admin')
+                        <div>
+                            <label class="block text-sm font-bold text-stone-500 mb-2">Potongan Harga / Diskon (Rp)</label>
+                            <input type="number" id="menuDiscount" name="discount" value="0" min="0" class="w-full px-4 py-3 bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-stone-800 font-medium transition-colors">
+                        </div>
+                        @endif
                     </div>
 
                     <!-- Description -->
@@ -211,6 +219,16 @@
         if (!form.checkValidity()) {
             form.reportValidity();
             return;
+        }
+
+        const priceVal = parseInt(document.getElementById('menuPrice').value) || 0;
+        const discountEl = document.getElementById('menuDiscount');
+        if (discountEl) {
+            const discountVal = parseInt(discountEl.value) || 0;
+            if (discountVal > priceVal) {
+                Swal.fire('Nilai Tidak Valid', 'Potongan harga tidak boleh melebihi harga asli menu!', 'error');
+                return;
+            }
         }
 
         // Loading State

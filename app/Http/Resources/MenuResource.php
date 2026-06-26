@@ -21,6 +21,8 @@ class MenuResource extends JsonResource
             'description' => $this->description,
             // Keep price as pure numeric for frontend formatting
             'price' => (float) $this->price,
+            'discount' => (int) $this->discount,
+            'stock' => (int) $this->stock,
             // Cast to pure boolean
             'is_available' => (bool) $this->is_available,
             'image_url' => $imageUrl,

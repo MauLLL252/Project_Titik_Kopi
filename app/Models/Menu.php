@@ -15,6 +15,7 @@ class Menu extends Model
         'name',
         'description',
         'price',
+        'discount',
         'stock',
         'image_path',
         'is_available',

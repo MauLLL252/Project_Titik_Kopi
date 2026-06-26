@@ -52,6 +52,11 @@ class MenuManagementController extends Controller
     {
         $data = $request->validated();
         
+        // Hanya admin yang boleh set diskon
+        if (auth()->check() && auth()->user()->role !== 'admin') {
+            unset($data['discount']);
+        }
+        
         try {
             // 1. Proses Upload Gambar (Jika ada)
             if ($request->hasFile('image')) {
@@ -96,6 +101,11 @@ class MenuManagementController extends Controller
     {
         $menu = Menu::findOrFail($id);
         $data = $request->validated();
+
+        // Hanya admin yang boleh set diskon
+        if (auth()->check() && auth()->user()->role !== 'admin') {
+            unset($data['discount']);
+        }
 
         try {
             if ($request->hasFile('image')) {
@@ -155,6 +165,35 @@ class MenuManagementController extends Controller
             return response()->json([
                 'status' => 'error',
                 'message' => 'Gagal mengubah status ketersediaan'
+            ], 500);
+        }
+    }
+
+    /**
+     * Endpoint Khusus PATCH /api/cashier/menus/{id}/stock
+     * Update jumlah stok manual (Cepat & Ringan)
+     */
+    public function updateStock(Request $request, $id)
+    {
+        $request->validate([
+            'stock' => 'required|integer|min:0'
+        ]);
+
+        try {
+            $menu = Menu::findOrFail($id);
+            $menu->stock = $request->stock;
+            $menu->save();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Stok menu berhasil diperbarui',
+                'stock' => $menu->stock,
+                'is_available' => $menu->is_available
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Gagal mengubah stok menu'
             ], 500);
         }
     }

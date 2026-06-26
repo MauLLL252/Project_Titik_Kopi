@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html class="light" lang="id">
 <head>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <title>Warkop Titik Kopi</title>
@@ -161,9 +162,12 @@
                     ['route' => 'cashier.orders.index', 'icon' => 'receipt_long', 'label' => 'Pesanan'],
                     ['route' => 'cashier.tables', 'icon' => 'table_restaurant', 'label' => 'Meja'],
                     ['route' => 'cashier.menus.index', 'icon' => 'coffee_maker', 'label' => 'Menu'],
-                    ['route' => 'cashier.reports.index', 'icon' => 'analytics', 'label' => 'Laporan'],
-                    ['route' => 'cashier.settings', 'icon' => 'settings', 'label' => 'Pengaturan'],
                 ];
+                
+                if (auth()->check() && auth()->user()->role === 'admin') {
+                    $navLinks[] = ['route' => 'cashier.reports.index', 'icon' => 'analytics', 'label' => 'Laporan'];
+                    $navLinks[] = ['route' => 'cashier.settings', 'icon' => 'settings', 'label' => 'Pengaturan'];
+                }
             @endphp
 
             @foreach ($navLinks as $link)

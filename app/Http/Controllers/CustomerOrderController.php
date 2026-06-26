@@ -123,6 +123,11 @@ class CustomerOrderController extends Controller
 
         $order = Order::where('order_number', $orderNumber)->first();
         
+        // Sembunyikan jika dibatalkan agar pelanggan melihat tampilan "Kosong"
+        if ($order && $order->status === 'batal') {
+            $order = null; 
+        }
+        
         return view('status', compact('order'));
     }
 
@@ -130,7 +135,7 @@ class CustomerOrderController extends Controller
     {
         $order = Order::where('order_number', $order_number)->first();
         
-        if (!$order) {
+        if (!$order || $order->status === 'batal') {
             return response()->json(['error' => 'Order not found'], 404);
         }
 
@@ -180,15 +185,30 @@ class CustomerOrderController extends Controller
                 'shift_id' => 1, // Fallback to shift 1
             ]);
 
+            $actualSubtotal = 0;
             foreach ($cart as $item) {
+                $menu = Menu::lockForUpdate()->find($item['id']);
+                if (!$menu) continue;
+                
+                $actualPrice = max(0, $menu->price - $menu->discount);
+                $actualSubtotal += ($actualPrice * $item['qty']);
+
                 OrderItem::create([
                     'order_id' => $order->id,
                     'menu_id' => $item['id'],
                     'quantity' => $item['qty'],
-                    'price' => $item['price'],
-                    'subtotal' => $item['price'] * $item['qty'],
+                    'price' => $actualPrice,
+                    'subtotal' => $actualPrice * $item['qty'],
                 ]);
+                
+                // Decrement stock for customer orders too
+                if ($menu->stock >= $item['qty']) {
+                    $menu->decrement('stock', $item['qty']);
+                }
             }
+            
+            $tax = $actualSubtotal * 0.10;
+            $order->update(['total_amount' => $actualSubtotal + $tax]);
 
             // Update table status
             if ($table) {

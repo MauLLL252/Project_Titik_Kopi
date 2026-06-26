@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <title>Warkop Titik Kopi</title>
@@ -232,7 +233,7 @@
                     <span class="material-symbols-outlined text-[18px]">location_on</span>
                     ALAMAT KAMI
                 </div>
-                <h3 class="text-3xl md:text-4xl font-bold text-primary mb-4 relative z-10">Jl. Kali Abang Tengah No.8, Bekasi</h3>
+                <h3 class="text-3xl md:text-4xl font-bold text-primary mb-4 relative z-10">{{ $settingsData['store_address'] ?? 'Jl. Kali Abang Tengah No.8, Bekasi' }}</h3>
                 <p class="text-primary/70 leading-relaxed mb-8 relative z-10 text-lg">
                     Terletak di area yang tenang dengan rimbunnya pepohonan, Warkop Titik Kopi adalah tempat pelarian sempurna dari hiruk pikuk kota. Mudah dijangkau baik dengan kendaraan pribadi maupun transportasi umum.
                 </p>
@@ -240,15 +241,15 @@
                 <div class="space-y-6 relative z-10">
                     <div class="flex items-center gap-4 text-primary group/item cursor-pointer">
                         <div class="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-secondary group-hover/item:text-white transition-all">
-                            <a class="material-symbols-outlined" href="https://wa.me/6281289073178" target="_blank">call</a>
+                            <a class="material-symbols-outlined" href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $settingsData['store_phone'] ?? '6281289073178') }}" target="_blank">call</a>
                         </div>
-                        <a class="font-bold text-lg" href="https://wa.me/6281289073178" target="_blank">+6281289073178</a>
+                        <a class="font-bold text-lg" href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $settingsData['store_phone'] ?? '6281289073178') }}" target="_blank">{{ $settingsData['store_phone'] ?? '+6281289073178' }}</a>
                     </div>
                     <div class="flex items-center gap-4 text-primary group/item cursor-pointer">
                         <div class="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:bg-secondary group-hover/item:text-white transition-all">
                             <span class="material-symbols-outlined">mail</span>
                         </div>
-                        <a class="font-bold text-lg" href="mailto:[EMAIL_ADDRESS]" target="_blank">admin@titikkopi.id</a>
+                        <a class="font-bold text-lg" href="mailto:admin@titikkopi.id" target="_blank">admin@titikkopi.id</a>
                     </div>
                 </div>
             </div>
@@ -282,18 +283,19 @@
                 
                 <!-- Kanan -->
                 <div class="lg:w-2/3 flex flex-col sm:flex-row gap-4">
+                    @php
+                        $schedule = isset($settingsData['operating_hours']) ? json_decode($settingsData['operating_hours'], true) : [
+                            ['label' => 'Senin - Kamis', 'open' => '08:00', 'close' => '22:00'],
+                            ['label' => 'Jumat - Sabtu', 'open' => '08:00', 'close' => '23:00'],
+                            ['label' => 'Minggu', 'open' => '07:00', 'close' => '21:00'],
+                        ];
+                    @endphp
+                    @foreach($schedule as $s)
                     <div class="flex-1 bg-background hover:bg-white p-6 rounded-3xl border border-primary/5 hover:border-secondary/30 hover:shadow-lg transition-all group">
-                        <h4 class="font-bold text-primary/70 mb-2 uppercase tracking-wider text-sm">Senin - Kamis</h4>
-                        <p class="text-[#2C1A14] font-black text-2xl group-hover:text-secondary transition-colors">08:00 <span class="text-primary/30 mx-1">-</span> 22:00</p>
+                        <h4 class="font-bold text-primary/70 mb-2 uppercase tracking-wider text-sm">{{ $s['label'] }}</h4>
+                        <p class="text-[#2C1A14] font-black text-2xl group-hover:text-secondary transition-colors">{{ $s['open'] }} <span class="text-primary/30 mx-1">-</span> {{ $s['close'] }}</p>
                     </div>
-                    <div class="flex-1 bg-background hover:bg-white p-6 rounded-3xl border border-primary/5 hover:border-secondary/30 hover:shadow-lg transition-all group">
-                        <h4 class="font-bold text-primary/70 mb-2 uppercase tracking-wider text-sm">Jumat - Sabtu</h4>
-                        <p class="text-[#2C1A14] font-black text-2xl group-hover:text-secondary transition-colors">08:00 <span class="text-primary/30 mx-1">-</span> 23:00</p>
-                    </div>
-                    <div class="flex-1 bg-background hover:bg-white p-6 rounded-3xl border border-primary/5 hover:border-secondary/30 hover:shadow-lg transition-all group">
-                        <h4 class="font-bold text-primary/70 mb-2 uppercase tracking-wider text-sm">Minggu</h4>
-                        <p class="text-[#2C1A14] font-black text-2xl group-hover:text-secondary transition-colors">07:00 <span class="text-primary/30 mx-1">-</span> 21:00</p>
-                    </div>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -435,7 +437,7 @@
         <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
             <div class="flex items-center gap-2 text-xl font-bold">
                 <span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">coffee</span>
-                Warkop Titik Kopi
+                {{ $settingsData['store_name'] ?? 'Warkop Titik Kopi' }}
             </div>
             <div class="flex gap-6 text-sm font-medium text-white/80">
                 <a href="#filosofi" class="hover:text-white transition-colors">Tentang Kami</a>
@@ -444,7 +446,7 @@
                 <a href="https://www.instagram.com/maulzzz_9/" class="hover:text-white transition-colors">Instagram</a>
             </div>
             <div class="text-sm text-white/70 text-center md:text-right">
-                &copy; {{ date('Y') }} Warkop Titik Kopi.
+                &copy; {{ date('Y') }} {{ $settingsData['store_name'] ?? 'Warkop Titik Kopi' }}.
             </div>
         </div>
     </footer>

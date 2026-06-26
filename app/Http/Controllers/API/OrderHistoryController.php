@@ -17,7 +17,16 @@ class OrderHistoryController extends Controller
     public function index(Request $request)
     {
         // Eager loading untuk N+1 query protection
-        $query = Order::with(['table', 'items.menu']);
+        $query = Order::with(['table', 'items.menu', 'user', 'shift.user']);
+
+        if (auth()->check() && auth()->user()->role !== 'admin') {
+            // Kasir bisa melihat pesanan yang dia proses atau pesanan dari shift miliknya
+            $shiftIds = \App\Models\Shift::where('user_id', auth()->id())->pluck('id');
+            $query->where(function($q) use ($shiftIds) {
+                $q->whereIn('shift_id', $shiftIds)
+                  ->orWhere('user_id', auth()->id());
+            });
+        }
 
         // 1. Pencarian (Search Filter)
         if ($request->filled('search')) {
@@ -67,8 +76,8 @@ class OrderHistoryController extends Controller
     public function show($id)
     {
         // load() / with() dengan nested relationship
-        // Karena Order belongsTo Shift, dan Shift belongsTo User (kasir)
-        $order = Order::with(['items.menu', 'table', 'shift.user'])->findOrFail($id);
+        // Order punya user (kasir) yang memproses, dan fallback ke shift
+        $order = Order::with(['items.menu', 'table', 'user', 'shift.user'])->findOrFail($id);
 
         return new OrderResource($order);
     }

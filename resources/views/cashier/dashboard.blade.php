@@ -4,6 +4,7 @@
    <!-- Main Content Area -->
     <div class="flex flex-col h-full bg-background">
         <header class="px-xl py-lg flex justify-between items-center border-b border-surface-dim">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
             <div>
                 <h1 class="font-h2 text-h2 text-on-background">Daftar Pesanan Aktif</h1>
                 <p class="font-body-md text-body-md text-on-surface-variant mt-xs">Kelola pesanan masuk dan pantau status pembuatan.</p>
@@ -68,6 +69,7 @@
     <script>
         const API_BASE = '/api/cashier';
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        const currentUserName = '{{ auth()->user()->name ?? "Kasir" }}';
 
         // Number formatter
         const formatRupiah = (number) => {
@@ -88,21 +90,25 @@
             if (audioContext.state === 'suspended') {
                 audioContext.resume();
             }
+            
             const osc = audioContext.createOscillator();
             const gainNode = audioContext.createGain();
             
+            // Suara Notifikasi Modern (Pop / Bloop)
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(880, audioContext.currentTime); // A5
-            osc.frequency.exponentialRampToValueAtTime(440, audioContext.currentTime + 0.3);
+            osc.frequency.setValueAtTime(400, audioContext.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.05);
+            osc.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.15);
             
-            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.5, audioContext.currentTime + 0.02);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
             
             osc.connect(gainNode);
             gainNode.connect(audioContext.destination);
             
-            osc.start();
-            osc.stop(audioContext.currentTime + 0.3);
+            osc.start(audioContext.currentTime);
+            osc.stop(audioContext.currentTime + 0.15);
         }
 
         // Fetch data
@@ -178,7 +184,7 @@
                 store_phone: storePhone,
                 order_number: order.order_number,
                 date: new Date().toLocaleString('id-ID'),
-                cashier: 'Kasir',
+                cashier: currentUserName,
                 customer_name: order.customer_name || tableLabel,
                 order_type: order.order_type,
                 payment_method: order.payment_method || 'cash',
@@ -272,6 +278,10 @@
                     <button onclick="updateStatus(${order.id}, 'diproses')" class="w-full bg-secondary-fixed-dim text-primary-container font-button text-button py-sm rounded-lg mt-sm shadow-sm hover:opacity-90 transition-opacity flex justify-center items-center gap-xs">
                         <span class="material-symbols-outlined text-[18px]">play_arrow</span>
                         Proses Pesanan
+                    </button>
+                    <button onclick="if(confirm('Batalkan pesanan ini? Stok akan dikembalikan otomatis.')) updateStatus(${order.id}, 'batal')" class="w-full border border-error text-error font-button text-button py-sm rounded-lg mt-2 hover:bg-error/10 transition-colors flex justify-center items-center gap-xs">
+                        <span class="material-symbols-outlined text-[18px]">cancel</span>
+                        Batalkan Pesanan
                     </button>
                     `;
                 } else if(type === 'diproses') {
