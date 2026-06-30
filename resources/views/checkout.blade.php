@@ -11,6 +11,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -277,7 +279,12 @@
 
         async function bayarSekarang() {
             if(!selectedMethod) {
-                alert('Silakan pilih metode pembayaran terlebih dahulu.');
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Pilih Pembayaran',
+                    text: 'Silakan pilih metode pembayaran terlebih dahulu.',
+                    confirmButtonColor: '#3E2723'
+                });
                 return;
             }
 
@@ -285,7 +292,12 @@
             if(selectedMethod === 'va') {
                 const checkedBank = document.querySelector('input[name="bank"]:checked');
                 if(!checkedBank) {
-                    alert('Silakan pilih bank untuk Virtual Account.');
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Pilih Bank',
+                        text: 'Silakan pilih bank untuk Virtual Account.',
+                        confirmButtonColor: '#3E2723'
+                    });
                     return;
                 }
                 bank = checkedBank.value;
@@ -342,7 +354,12 @@
                                 });
                             },
                             onError: function(result){
-                                alert('Pembayaran gagal. Silakan coba lagi.');
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Gagal',
+                                    text: 'Pembayaran gagal. Silakan coba lagi.',
+                                    confirmButtonColor: '#3E2723'
+                                });
                                 setBtnLoading(false);
                             },
                             onClose: function(){
@@ -351,20 +368,36 @@
                                     headers: {'Content-Type':'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}'},
                                     body: JSON.stringify({order_number: data.order_number})
                                 }).then(() => {
-                                    alert('Anda menutup popup tanpa menyelesaikan pembayaran. Pesanan dibatalkan dan meja telah dikosongkan.');
-                                    setBtnLoading(false);
-                                    window.location.reload();
+                                    Swal.fire({
+                                        icon: 'info',
+                                        title: 'Dibatalkan',
+                                        text: 'Anda menutup popup tanpa menyelesaikan pembayaran. Pesanan dibatalkan dan meja telah dikosongkan.',
+                                        confirmButtonColor: '#3E2723'
+                                    }).then(() => {
+                                        setBtnLoading(false);
+                                        window.location.reload();
+                                    });
                                 });
                             }
                         });
                     }
                 } else {
-                    alert(data.error || 'Terjadi kesalahan sistem.');
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Kesalahan Sistem',
+                        text: data.error || 'Terjadi kesalahan sistem.',
+                        confirmButtonColor: '#3E2723'
+                    });
                     setBtnLoading(false);
                 }
             } catch(e) {
                 console.error(e);
-                alert('Terjadi kesalahan jaringan.');
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Kesalahan Jaringan',
+                    text: 'Terjadi kesalahan jaringan.',
+                    confirmButtonColor: '#3E2723'
+                });
                 setBtnLoading(false);
             }
         }

@@ -69,6 +69,16 @@ class CustomerOrderController extends Controller
         }
 
         if ($action === 'add' || $action === 'plus') {
+            $menuModel = \App\Models\Menu::find($id);
+            if (!$menuModel) {
+                return response()->json(['error' => 'Menu tidak ditemukan'], 404);
+            }
+            
+            $currentQty = ($foundIndex > -1) ? $cart[$foundIndex]['qty'] : 0;
+            if ($menuModel->stock !== null && ($currentQty + 1) > $menuModel->stock) {
+                return response()->json(['error' => 'Stok tidak mencukupi. Sisa stok: ' . $menuModel->stock], 400);
+            }
+
             if ($foundIndex > -1) {
                 $cart[$foundIndex]['qty'] += 1;
             } else if ($action === 'add') {
@@ -77,7 +87,7 @@ class CustomerOrderController extends Controller
                     'name' => $item['name'],
                     'price' => $item['price'],
                     'image' => $item['image'],
-                    'variant' => $item['variant'] ?? '', // Optional variant
+                    'variant' => $item['variant'] ?? '',
                     'qty' => 1
                 ];
             }

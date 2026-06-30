@@ -12,6 +12,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -295,6 +298,15 @@
                 if(response.ok) {
                     cart = data.cart;
                     renderCart();
+                } else {
+                    if (data.error) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Batas Stok',
+                            text: data.error,
+                            confirmButtonColor: '#3E2723'
+                        });
+                    }
                 }
             } catch(e) { console.error(e); }
         };
@@ -310,6 +322,15 @@
                 if(response.ok) {
                     cart = data.cart;
                     renderCart();
+                } else {
+                    if (data.error) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Batas Stok',
+                            text: data.error,
+                            confirmButtonColor: '#3E2723'
+                        });
+                    }
                 }
             } catch(e) { console.error(e); }
         };
